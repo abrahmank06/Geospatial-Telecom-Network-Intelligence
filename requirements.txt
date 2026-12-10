@@ -1,0 +1,16 @@
+pandas
+numpy
+pyarrow
+duckdb
+geopandas
+shapely
+rasterio
+rasterstats
+scikit-learn
+matplotlib
+seaborn
+plotly
+folium
+streamlit
+streamlit-folium
+jupyter
