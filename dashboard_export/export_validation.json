@@ -1,0 +1,2944 @@
+{
+  "protected_before": {
+    "Datasets/2025-01-01_performance_mobile_tiles.parquet": "d4449428743a4a64a96be8b23738cfba4cfa1b3aa54e7cf4491bcdf3c68fccae",
+    "Datasets/geoBoundaries-PAK-ADM1.geojson": "ba451814e689ace826dfcf4c4778850e51fe04edf7a748ca9170be8d3fddf2d6",
+    "Datasets/geoBoundaries-PAK-ADM2.geojson": "3d5e4d403fd45c07342eab703aa9b98bed96bb03ebf73bf64303e2e878ddcd3b",
+    "Datasets/ookla_pakistan.parquet": "6a87d8b73ffe718b48fea6d53903c93d0a15b5c0bd558722b756edb980965e4e",
+    "Datasets/pakistan_devices_distribution.png": "4b0a8e16675523364b15e5e8e6707e70b341bc5cd87f446d2735834b3d41a31a",
+    "Datasets/pakistan_tests_per_device_distribution.png": "448d52cd25dcea7ca6545d4aa065940e45f16731444c1a7fd71cde59c7d3d4e0",
+    "Datasets/pak_pop_2025_CN_100m_R2024B_v1.tif": "a5e8f3204c5977f228749267b6bffaf26905ff0be482305441b48a3c49131305",
+    "Datasets/processed/adaptive_aggregation_map.png": "ffdafac31d7bd7f9e0a76c5b7329405e38e12eae685087e5190d4520eb2dd0cb",
+    "Datasets/processed/adaptive_qualifying_units_by_zoom.png": "d84964c8f55bfe496c4c8269e3efccf10a65890157aba6536dd4840e3261830b",
+    "Datasets/processed/pakistan_telecom.csv": "59b297da7e53600d88e32de0c6d1437c6b0ba0fc4a282bfa62388581c9faa043",
+    "Datasets/processed/pakistan_telecom.parquet": "f3208328712ca79dd58d75f6146ea1ddb6a0d4d9d2a4cd2c546739f20d9702a8",
+    "Datasets/processed/resolution_comparison.csv": "12bcca99b16029140d3151ffdb5b6c5119995ab09b1aeaaf19d9d265b54cfb6f",
+    "Datasets/processed/spatial_integration_diagnostics.png": "6af4f25cb4cd7c9aad07201a12bac6f5ae9d64538108a93ebbfd34845388e1f8",
+    "Datasets/processed/spatial_integration_report.json": "c4d6c17e6fb2e6b706ecaa3eddbffd0e0426d3081da1b5390cb83b29fde4000b",
+    "Datasets/processed/adaptive_sampling/adaptive_units.parquet": "d3e92ac7a28468edc908a550414a2959606bab1e92ea15587ebd81f6087ebed9",
+    "Datasets/processed/adaptive_sampling/density_representation.csv": "ba6b5a18ebfa5eec81db36fd35d8309ac59009c33fa4980a0955bf56243fec0a",
+    "Datasets/processed/adaptive_sampling/district_representation.csv": "f6107211ed87c8762d25a198edc57f8ef8db85bb5e53d3b67a892d16e55e4201",
+    "Datasets/processed/adaptive_sampling/kmeans_fixed_zoom15_profiles.csv": "0ec01c40200275b1b3efd5246e055ea5392232f89ba9eaf2d9b091bcd0245993",
+    "Datasets/processed/adaptive_sampling/kmeans_model.joblib": "1b4c9917b1cf120a83185a4c958003abe3bd6f2a2304b61f091b478600698c03",
+    "Datasets/processed/adaptive_sampling/kmeans_network_profiles.csv": "dae07581cc390b24c78e0ca80606bce6e9b192edd52f22cb003a95305c867d97",
+    "Datasets/processed/adaptive_sampling/kmeans_network_profiles_map.png": "1233239431856506cd5f5cdecdb1fc3081802c067683fdbc0ca6e9e621100410",
+    "Datasets/processed/adaptive_sampling/kmeans_preprocessing.joblib": "6de924fdd111798c2c4b769a5cb270c8bd945ae1caf9c1b609fb333446545175",
+    "Datasets/processed/adaptive_sampling/kmeans_profile_summary.csv": "584b52749cd01fb53eaf94287ab487b64f663bcd4a98df680889cb86f2f9db79",
+    "Datasets/processed/adaptive_sampling/threshold_sensitivity.csv": "b4f5e96767283c46304d0367997fa978c1437873342958905064b06e3d402850",
+    "Datasets/processed/dbscan_hotspots/dbscan_clustered_units.parquet": "5b1e10204dffbeafe62e0ed791e0bbadf96c1273aa3a1b8d6565ae73454a78f2",
+    "Datasets/processed/dbscan_hotspots/dbscan_district_summary.csv": "12fdedb4558fd246d17a53e1e343145fc12d6bae5be2d7bfd3428f0d8a3d859e",
+    "Datasets/processed/dbscan_hotspots/dbscan_hotspot_footprints.parquet": "b7b2ed3e6232e560cf043d86f7a130a1e129f7c1f7f668a6c3ec6c026bd4fa03",
+    "Datasets/processed/dbscan_hotspots/dbscan_hotspot_persistence.csv": "030c954e27f47c7dc81c17f0497676dd1a337a8830803157f3d7a9d3dbbc96d6",
+    "Datasets/processed/dbscan_hotspots/dbscan_hotspot_summary.csv": "98d5f3515dcab8132408ea0ea0b19f2547a2ebd7f4b24fbeba48454bb4d34ec1",
+    "Datasets/processed/dbscan_hotspots/dbscan_metadata.json": "9617f349b8349ecb175484c0024980253eb57a234fdad5ba05118724415374a4",
+    "Datasets/processed/dbscan_hotspots/dbscan_neighbourhood_statistics.csv": "bf88c809ba8dfe43be63a66b615982bb77fe170fef0e40ef3cd7a5b2ae4996d7",
+    "Datasets/processed/dbscan_hotspots/dbscan_parameter_evaluation.csv": "826cc9f15eb7ddadc6a47b1a4c2423437e3a0c0528d5dc37a5630d2799428e04",
+    "Datasets/processed/dbscan_hotspots/dbscan_sensitivity_results.csv": "c909ad801c705c4ea5605f3f8841f47ec0f5963eaffc74ce8ed956ebfd752cb9",
+    "Datasets/processed/dbscan_hotspots/dbscan_validation_report.json": "eeb15f62daf466d3105d630828eae3be5dc6eab9a0e245aafc2fb9f508c8532f",
+    "Datasets/processed/investigation_exploration/distribution_gap_diagnostics.csv": "7f76ae198607c303243c870b8bbe507856e88f3cc952c1c5ac1fed3aed82b96b",
+    "Datasets/processed/investigation_exploration/distribution_summaries.csv": "1c87811479912055e415a12995ec224609170c3289113b9715b5ad4193f3b6a2",
+    "Datasets/processed/investigation_exploration/exploration_validation.json": "8067a5a602aafa601ae7fac111652a300db92cf3a00a5c4a611effc930f3a39c",
+    "Datasets/processed/investigation_exploration/hotspot_severity_aggregation_comparison.csv": "bffccf8ab3196ba045a6c3ca70857145e4abceceff0b28ef68c3f89c19e8d96c",
+    "Datasets/processed/investigation_exploration/hotspot_spearman.csv": "3218ea6b6ac9b8deadba88d5703ccaebc460d28e71b1263ed306dd28476a691d",
+    "Datasets/processed/investigation_exploration/individual_location_analysis.parquet": "b9b43e7a672a408ca32f6c2c5d3b8c97b5b37f163be3f9ad1733b95e596538d5",
+    "Datasets/processed/investigation_exploration/parent_cohorts.csv": "4652a8b535e93cc9907ad3794cb514e25e604e23a85a2eb2d9e170a7a8bf1d62",
+    "Datasets/processed/investigation_exploration/parent_spearman.csv": "f0e664b64ac135f9237cb58a54567f05f01b21f3cb4fbc61e6cdae89e839d695",
+    "Datasets/processed/investigation_exploration/pareto_frontier_candidates.csv": "1860472df7eeaf006a7a690e9be8867ea31f763b1b46da40b72a61813ca9b135",
+    "Datasets/processed/investigation_exploration/pareto_frontier_sizes.csv": "ef743b0083087ad35533e44a919ec64e5336e04683e5e8f7ff26997acb34fe53",
+    "Datasets/processed/investigation_exploration/preliminary_category_summaries.csv": "45395542ba1a4407ea6ca4818e7b4a448ae24e0df30f4e8fc67f2c2d71a7944c",
+    "Datasets/processed/investigation_exploration/preliminary_cutpoints.csv": "bf8ab5ac322850008c7eb3655a889af2f9af6d32206081ebb60417eac696291f",
+    "Datasets/processed/investigation_exploration/primary_hotspot_analysis.parquet": "1da19b1e273793355a0cbec16f0be64dd10ab43575098bbe05cc1296e986f702",
+    "Datasets/processed/investigation_exploration/severity_diagnostics.csv": "c446162c591f3bad9397ada1070c62ecd22e20a1e59dc763a363b1179be14301",
+    "Datasets/processed/investigation_exploration/severity_hotspot_case.csv": "93b0f1110fd46921a4ced43b3a4ae06343929b37e3cff8bc952303d6ce8f0cb6",
+    "Datasets/processed/investigation_exploration/severity_parent_cases.csv": "cd9dbfcd51a971c98e8097ad4681b0ba6fc3b36985fd611a6250589906300244",
+    "Datasets/processed/investigation_tags_v1/hotspots_cases.csv": "a3d2811ffb281791dfc3d0684063fc3a9afe0f9e6ae06a2e3f3ac802c3a1abc0",
+    "Datasets/processed/investigation_tags_v1/hotspots_frequency.csv": "f90c08d2d0a00c2c01788e657cc9e63222aa1a603e202112ff6ec2fcdc311091",
+    "Datasets/processed/investigation_tags_v1/hotspots_intersections.csv": "7fd379e6aca459f38dd8c6836d4be832a07ea1f7a93ac5b91a88d637bc1cfef3",
+    "Datasets/processed/investigation_tags_v1/hotspots_jaccard.csv": "62b580c9302d034ca870bb320fb47564be50a839b4749ee8f82220c6ddfa0e0c",
+    "Datasets/processed/investigation_tags_v1/hotspots_pareto_overlap.csv": "fc91d941b15d0be7a2747ab6affdee406fabe18e9470f09dfc81014c5c5906d4",
+    "Datasets/processed/investigation_tags_v1/hotspots_sensitivity.csv": "8c3b0d0e70021bb9f0e86e77581679c77ca7981ce20e21d5dbaef8f9e09856f5",
+    "Datasets/processed/investigation_tags_v1/hotspots_tag_count.csv": "b4a4b94febf84c7089a7c8f89e8444f22c43e8467abe824e8d9383325c6f1f77",
+    "Datasets/processed/investigation_tags_v1/hotspots_tag_names.csv": "ad2af144698e23a851a48618f37b3bf269c6f79f10579526987ba72f80c670c0",
+    "Datasets/processed/investigation_tags_v1/hotspots_unions.csv": "3f2eb6cd366ff1ea6199b97505ce771e51cd789a2e1fb6257c0ded6608a82baa",
+    "Datasets/processed/investigation_tags_v1/hotspots_v1.parquet": "f5e32431a7d7420dad20a7e42f3fd50a4ed1a1eff0a1f8e5ef68cc7f64869c65",
+    "Datasets/processed/investigation_tags_v1/parents_cases.csv": "bcd0ede5961e3acb9e94a2202c4d976346b9f0f9278f5b68b01ad91920154fe2",
+    "Datasets/processed/investigation_tags_v1/parents_frequency.csv": "533df48acb1cc366fdea1efda20d46dc17855aa76388f797f97d5d1107fc807c",
+    "Datasets/processed/investigation_tags_v1/parents_intersections.csv": "8926e96e21a24e8c69d906e539687b3ef8c2b14cfda9d9f96ff9aa4723da136d",
+    "Datasets/processed/investigation_tags_v1/parents_jaccard.csv": "1c4c75138ee188ee1549c93313cbc975bc6141ba694fe9088bb2d361a642eae6",
+    "Datasets/processed/investigation_tags_v1/parents_pareto_overlap.csv": "12bdf01babf15a0b85830410b666c37cc73dac000d71eaa8599573663ba10f49",
+    "Datasets/processed/investigation_tags_v1/parents_sensitivity.csv": "4d5354f8f9fe27ed5c9f4713c6da34e0368d43f6f8e0e151f6b19b45ce1b8cc9",
+    "Datasets/processed/investigation_tags_v1/parents_tag_count.csv": "67b34a763b89d29bcad248ef671a9d0d6e9f82b0b26cd0aeb97acc2d22d18575",
+    "Datasets/processed/investigation_tags_v1/parents_tag_names.csv": "6279adf511010f82899bfa0f5bf804e8e7328e420bbd2a036aece4d8c011cd11",
+    "Datasets/processed/investigation_tags_v1/parents_unions.csv": "03eefb502c0cd9202961855c3a6f2e60b8f57f0e9a19b18f79a252f5354cff58",
+    "Datasets/processed/investigation_tags_v1/parents_v1.parquet": "5001de4db68df6a92d21cc2c56ab94d29fdbeb205475cc3340c96d32e3c53879",
+    "Datasets/processed/investigation_tags_v1/protected_sha256.json": "d92f2d6a136a499354ec9e0cc4098c07e9f9985cca572bb95402242acdab2e66",
+    "Datasets/processed/investigation_tags_v1/tag_config.json": "6bae4bb3178da395b2515693084e674464243093423737f6a0e519eb161ad4e2",
+    "Datasets/processed/investigation_tags_v1/validation.json": "2d31277ded81c9390df0be4d28f418f56070f49eda6a02f51d7184081d273112",
+    "Datasets/processed/isolation_forest/if_adaptive_parent_anomalies.parquet": "4f8e74c311d7ecdfdc0dcfb64708395226a75132393d78bdd797e519ea48a94a",
+    "Datasets/processed/isolation_forest/if_adverse_case_studies.csv": "381d289206d336bee1ad4c047a8fc909f283561311ba8a33655100fb4dea9520",
+    "Datasets/processed/isolation_forest/if_contextual_adverse_missed_by_ifa.csv": "5ad919cac26382ece2cf1437146779a6b8fe1dac5abe2d5f4b43c0eed6657c4d",
+    "Datasets/processed/isolation_forest/if_context_baseline_diagnostics.csv": "59bf3bdfb54ad87f36772acd157e140460092e9fd6b4d6e1a1dc73251a7f041f",
+    "Datasets/processed/isolation_forest/if_context_fold_support.csv": "795278a931cb5015cdaabbd159ad050b28fcb6a66355722cf0841d8616cbb8ae",
+    "Datasets/processed/isolation_forest/if_context_residual_summary.csv": "0571dbc1e57756f44018739ef1bbaed834d4f0bda3cd548328a1a850dfaeaa77",
+    "Datasets/processed/isolation_forest/if_direction_threshold_sensitivity.csv": "bba11b597c0bf221e10f56ea5d149ba76b03850589559375bb8c244486ef4665",
+    "Datasets/processed/isolation_forest/if_feature_configurations.csv": "6daaf09b0215cc115bdd00abc83177a7c6097308745f70e4c7c93bc1e89c1a47",
+    "Datasets/processed/isolation_forest/if_feature_diagnostics.csv": "655247fb26c824acedd2a9afe21fec55d3be4825a956a77c663069549d90b1ea",
+    "Datasets/processed/isolation_forest/if_feature_missing_context.csv": "c718751cc52c77e5bc122f374d5b7b94b93fd3f06805f22fdf4e16faecf7372f",
+    "Datasets/processed/isolation_forest/if_feature_pearson.csv": "3765d1eca418032a0e2f3d81a16e7259bfb8d47c2a88ed1306c7722f432d61ca",
+    "Datasets/processed/isolation_forest/if_feature_spearman.csv": "cf9d32bc993aee1f7ab57b07949b421ee5f24660def92196ffee5d947ccdd5f1",
+    "Datasets/processed/isolation_forest/if_flagged_performance_distributions.csv": "dd9bfdcf8e577b82e8ab8a259591bc9850ddee482a02064f495aaa8ba925b727",
+    "Datasets/processed/isolation_forest/if_higher_profile_adverse_cases.csv": "a29dd58a79752a82ee0d00f81d9f40aca96e5296ffdd21d4d0358d5fe58949ca",
+    "Datasets/processed/isolation_forest/if_hotspot_anomaly_summary.csv": "2837c303afed95e20c9b9e8670e326f9fa09d7336c2ac15a2116a35debfb01d5",
+    "Datasets/processed/isolation_forest/if_if_b_only_context_diagnostics.csv": "8caea5357c5ebb0c95cf2326bf8f94b985f6ed56da1070d0f719daa15d5dbc0a",
+    "Datasets/processed/isolation_forest/if_isolated_adverse_candidates.csv": "846c22e76811189e04cab968bb6b4d74c1e1e0089489b87530f445ad2e5e06ef",
+    "Datasets/processed/isolation_forest/if_kmeans_integration.csv": "e09bd1f9534ab660010c21b2f3548256991af6059f1b6b2bbef7e99a6a49af06",
+    "Datasets/processed/isolation_forest/if_models_and_preprocessing.joblib": "c64d0447292593803d0f3ea9727cb672abb2aea41137d9a5095afe006d992cac",
+    "Datasets/processed/isolation_forest/if_model_rank_comparisons.csv": "9aa89eb790f277e651a9a66cda3c3a9ef1731275066d842dd6991d8cb5f9fb1f",
+    "Datasets/processed/isolation_forest/if_original_child_anomaly_assignments.parquet": "77aa60232e9df725ebb377e437980373252f84e439ac2857b3370de7a4e9a322",
+    "Datasets/processed/isolation_forest/if_parameter_evaluation.csv": "00c27ebd59219cc220d4a1905f3d792cdb9e3aed5a5043efd5704dfd2b2d51c4",
+    "Datasets/processed/isolation_forest/if_reliability_ranking_stability.csv": "27b24b96216a71d5bf4e30bb194df52503a3ec0f1094f83c8839421e6e94f418",
+    "Datasets/processed/isolation_forest/if_reliability_sensitivity.csv": "0e6a5e980e679df30cb2d056e7e8f5ebb2ec1730c94f50a7f2c34ffb47c80721",
+    "Datasets/processed/isolation_forest/if_reliability_zoom_distribution.csv": "dd2abd399b0cbdc84fabbf5b182295091995c0fe1c4af2d0b75f07048d12a623",
+    "Datasets/processed/isolation_forest/if_reproducibility.json": "ddb97891b1d1b79693ada7ab6114fdad0a6922fc7a1dfd184aa026096e8a12e2",
+    "Datasets/processed/isolation_forest/if_sampling_representation.csv": "95ec8238afde3e5e0277fd55206ed1f3e41cc74e44e2da4e15d08965da5a443a",
+    "Datasets/processed/isolation_forest/if_seed_stability.csv": "f1f6f62b3217d31b98bc272455519f885ffc6e300c0e1352fe1a6629cf472a11",
+    "Datasets/processed/isolation_forest/if_selected_model.json": "f05ef6f8b38d142be0134868b4cb2305a7d00816a4f3f694fd3a0ca3b358f4e5",
+    "Datasets/processed/isolation_forest/if_shared_adverse_anomalies.csv": "8788abb2ca26f73e84249b66be2d1886d0c6d5fde2c54a882b4bfe28ec466544",
+    "Datasets/processed/isolation_forest/if_spatial_agreement.csv": "36e7ba201e4eb955722a2f92e0b5dca97a57ec3301063fa9a3f1db6b09b86c55",
+    "Datasets/processed/isolation_forest/if_spatial_agreement_strata.csv": "c9be4175ea04f6613550e7b7d4b5cd4ced8ad4402ff4a40b9e9660323cf5217b",
+    "Datasets/processed/isolation_forest/if_synthetic_perturbations.csv": "abdbabb247981aeb8f76f47de8bf5f8a7414d7aed94575a8976b8ea840b2cf9b",
+    "Datasets/processed/isolation_forest/if_threshold_sensitivity.csv": "a74abddb881e116b13653337c59842be25046c847e4c18a33783e3b551bd2468",
+    "Datasets/processed/isolation_forest/if_transform_density_retention.csv": "f9703b1726126d745344f8ef0acffcd33c6ea0a508a88e98284bc7c9986a02c2",
+    "Datasets/processed/isolation_forest/if_transform_sensitivity.csv": "99fbedadbdbe009ed2e2878c0b8ffc7d0aad769c17ae741e799bddf0f6c1c87d",
+    "Datasets/processed/isolation_forest/if_validation_report.json": "ddb4a0967bf0e9027f8046151b651b26f9f1c4961676851db4359fc30dc48aa0",
+    "Datasets/processed/isolation_forest_audit/adverse_parent_overlap_distribution.csv": "b82487a54dc738848a1a998d094384a8917053d9623d03ecf6a65d2e442304d5",
+    "Datasets/processed/isolation_forest_audit/adverse_parent_spatial_overlap.csv": "d0be1c6d74cdc09f90d6deac79787a6948e1c491240840d7cffabf6dfa409a5b",
+    "Datasets/processed/isolation_forest_audit/baseline_export_inventory.csv": "2aa6e08e3afb75b505af8b0dc80a3a9058a38b88fae96141319c4b0f37a88427",
+    "Datasets/processed/isolation_forest_audit/baseline_export_schema.csv": "79a67cd515c82797b12e72306001e3bdf68f1c4c167218274ab2b01ff5961fea",
+    "Datasets/processed/isolation_forest_audit/context_density_edges.csv": "059c014eec7fef3815102d6eb0c168cc306a497fd9d86163dc9b4187a1ad48bc",
+    "Datasets/processed/isolation_forest_audit/context_fold_assignments.csv": "daf1c063b710eadb3b11c41b33479342a3c5d8d97400db31ee16083a2da6b17c",
+    "Datasets/processed/isolation_forest_audit/context_fold_support.csv": "4d4c65ac7431c004c025d6d1b3b231f04edbb4b180ee50eede01df6c105e8199",
+    "Datasets/processed/isolation_forest_audit/context_reference_errors.csv": "32d763457e2bd9eb7f43729a4a93b28d1b670db9204138ca93f1492142e3225b",
+    "Datasets/processed/isolation_forest_audit/direction_thresholds.csv": "5d4f61966d898526e6f7bb55de3b6b18b3b3218a2718bf7ae860cc7967c93951",
+    "Datasets/processed/isolation_forest_audit/existing_max_samples_and_features.csv": "00c27ebd59219cc220d4a1905f3d792cdb9e3aed5a5043efd5704dfd2b2d51c4",
+    "Datasets/processed/isolation_forest_audit/fair_adverse_intersections.csv": "d9a3e77138f52032c8acd7270a13a0a2ec7f205e0ac63bfbdbc3e1b5bfbf7468",
+    "Datasets/processed/isolation_forest_audit/fair_model_comparison.csv": "2cfc3bab1472be897ca1cb8d788639e7a9ed037b0893ead70a802b90883a0c75",
+    "Datasets/processed/isolation_forest_audit/fair_pairwise_overlap.csv": "5ebe9ef661539caa82f8a8e8db922b0ecf3f6daaaa6f76dc4a81540fc978327f",
+    "Datasets/processed/isolation_forest_audit/final_adaptive_parent_anomalies.parquet": "da5814e843fa6df16c95ce50c796e14c7780b63e2745b5114b0598967da74635",
+    "Datasets/processed/isolation_forest_audit/final_isolation_forest_configuration.json": "c4853d93b6e4d0ea7b849f0ec8c267102528ca60e615620e693ea71e85c46e46",
+    "Datasets/processed/isolation_forest_audit/final_measured_child_anomalies.parquet": "5dabcadc97e84cbaeac4bb12e55942ec5fb9af26a7bbf289e987e3d694f9d9c3",
+    "Datasets/processed/isolation_forest_audit/hotspot_cases.csv": "3008a718600afd663ce4b82249fb4dc3a3f8c2ff66f38e7f95bb8585af1e3c0a",
+    "Datasets/processed/isolation_forest_audit/hotspot_statistics_replayed.csv": "b67c94e84f903b02687d36277078bdd0fd6b82b102e44da513e3fdbe7b3fd580",
+    "Datasets/processed/isolation_forest_audit/isolated_case_audit.csv": "b1a897d2fe28e9cdc127ebdaca45786c7986e5c65539d505622b6fb4cb796e50",
+    "Datasets/processed/isolation_forest_audit/isolated_case_original_children.csv": "cf6e783c3b023cef4e49a3dc711c6554725af945ab83177e40579207c62455e5",
+    "Datasets/processed/isolation_forest_audit/isolation_forest_audit_reproducibility.json": "eccfad40c04fffd137ed541eaaae17c6d2cfa9aa25d279fb936d40d39c8b2a62",
+    "Datasets/processed/isolation_forest_audit/isolation_forest_audit_validation.csv": "6b653d75b769679209629b37ffd7b490e356f2d2825aef721f98191dd2714d6f",
+    "Datasets/processed/isolation_forest_audit/missing_population_child_raster.csv": "db1a4059161cb07bffa0ea9f5734926259c6d49186835c58e7553e8aec61a181",
+    "Datasets/processed/isolation_forest_audit/missing_population_parents.csv": "fb77ffb0163b494df24e958062fb77cca6ce7c74df88dbdbf96b09b4dfe41e12",
+    "Datasets/processed/isolation_forest_audit/protected_file_hashes.csv": "b0d4a18ca59513715536fdb9187aabeb011041482d777f2d17a50d415c87cd4b",
+    "Datasets/processed/isolation_forest_audit/reliability_composition.csv": "eafe93467cf90b9ceb8137cd54ea986b11c7113e099830124bce78174b3c0dca",
+    "Datasets/processed/isolation_forest_audit/reliability_rank_overlap.csv": "4d53715674c141d35fe55ef193a5b8f4be99f63e5c701b85605b76f2217399c4",
+    "Datasets/processed/isolation_forest_audit/reliability_scenarios.csv": "8184f9043fb519e9ac4ca012eae1fa99fa35e46dd1c86fc78fc2a4c0cca994f6",
+    "Datasets/processed/isolation_forest_audit/representation_replayed.csv": "6cba25e6a3cdd8de08fb96620de4d966f3ffadf9b80074b623552f3d90d0cc26",
+    "Datasets/processed/isolation_forest_audit/score_budget_replay.csv": "f461fe7f0b476cb52e95121aff3d6ce4291eb723876866b86be61dfebae8368d",
+    "Datasets/processed/isolation_forest_audit/sparse_joint_comparisons.csv": "c676e74682e593d6d28267ef8235d152dedd3a9cd72daa40883bbddcf3195a8d",
+    "Datasets/processed/isolation_forest_audit/sparse_joint_strata.csv": "b858e2990f9b91c9a5bb9f8b153e17de9e43d70067c2c0878ec492438a99966d",
+    "Datasets/processed/isolation_forest_audit/spatial_child_replay.csv": "f7b64f7bb28aec76358780e880213385c9b7bbb4193ad2e36facbfcf116474cd",
+    "Datasets/processed/isolation_forest_audit/synthetic_expected_observed.csv": "d68e44196d3a56a7bd0ea55221d89cc4c817221e082362d1499446555541ad2d",
+    "Datasets/processed/isolation_forest_audit/transform_adverse_metric_combinations.csv": "b27693787781b276d50e22856842953cdf6a67280a38f238545f9e0594149cf7",
+    "Datasets/processed/isolation_forest_audit/transform_exclusive_cases.csv": "1dd43711bab1ff94502cf0236f6ae3e5fb1e5724e25049371f34d304d31a26b9",
+    "Datasets/processed/isolation_forest_audit/transform_rank_agreement.csv": "4053b2298107d041accdf1cfa153967088c98fe7b70cc6cb697370a752ff2555",
+    "Datasets/processed/isolation_forest_audit/transform_summary.csv": "9951b8a05b096e841db4c2c4613e0985f091ff0e17e5f900bd454288bc8fdb98",
+    "Datasets/processed/isolation_forest_audit/transform_synthetic_responses.csv": "08d4b6af0c30b325afff414d9b02bcd2ca874cee8b35b467cd270909b9f9e94e",
+    "Datasets/processed/isolation_forest_audit/tree_seed_fit_times.csv": "5829f525e85e9c93b7039145cc989c450ce9b9b88bac1ac37d2ac900f73b1f3f",
+    "Datasets/processed/isolation_forest_audit/tree_seed_pairwise.csv": "f02e384cba1fe10b43c0e5c98a3647af79925f7d2b5edf9931a53076d3638511",
+    "Datasets/processed/isolation_forest_audit/tree_seed_summary.csv": "391e752bd2ba89ec124a0455b0914bc09821e04bdb65876caac1ee998ee93a3c",
+    "Datasets/processed/zoom15_eda/pakistan_telecom.csv": "3ece7c12eabb2ad9cfd325761406f8f997f4cf601e4e5ce58b4b4ae54570641b",
+    "Datasets/processed/zoom15_eda/pakistan_telecom.parquet": "209353a555580c48e8abd1a5adc38fc6704597ea73087fd0ec5b9fdded17a6d4",
+    "Datasets/processed/zoom15_eda/resolution_comparison.csv": "598da3d4d803f049582b58dfca6360b23f72ba86d0f6b88a62c1b133c5d7a16b",
+    "Datasets/processed/zoom15_eda/spatial_integration_diagnostics.png": "7ad5a2c3653d01c66968e9bd8de5873d7107d5a32592d2ff35770d08b3fc1abd",
+    "Datasets/processed/zoom15_eda/spatial_integration_report.json": "aabd3d0bfe2863ec68825774e2099e2d479d971cfa38f755a27c802f7ca19b65",
+    "Datasets/processed/dbscan_hotspots/figures/dbscan_exploratory_maps.png": "bf9cd701f57ad589784854bbd3186a1e46cb3841233c7f3158b267348de44140",
+    "Datasets/processed/dbscan_hotspots/figures/dbscan_hotspot_detail.png": "ed40ebd3a004338f1ff9972464800e5206d1104178622aaba9dfa39508412e7d",
+    "Datasets/processed/dbscan_hotspots/figures/dbscan_hotspot_maps.png": "cb82328c3d134236863a3cf12ee3450cae60b5d735ceb9ec62dec06b69fed1b8",
+    "Datasets/processed/dbscan_hotspots/figures/dbscan_hotspot_profiles.png": "d578cf9359d49e43d549e9497e5ca869253ed0ee5febff9d8848b962900d4036",
+    "Datasets/processed/dbscan_hotspots/figures/dbscan_neighbour_distances.png": "9d7c5dc3624b2e87accc8a2f660494d35241a329e2411a4f382ee5d0e2c3528e",
+    "Datasets/processed/dbscan_hotspots/figures/dbscan_parameter_grid.png": "c10a14f98e96e8343b3f6e1267b9407194789955564ae20576184693f77d045a",
+    "Datasets/processed/dbscan_hotspots/figures/dbscan_parameter_maps.png": "bc3885e5f7dc5bcf73270c86569e82267bee52c456935381cf9e4fc9e37c4ac8",
+    "Datasets/processed/dbscan_hotspots/figures/dbscan_sensitivity_maps.png": "cf869f53e983ddbbecabb57b9e09d3304d3546829b5aaf12391d7a7ab4894c54",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_adaptive_parents.parquet": "20df7016d38462bbba0c617bf7d46f601de904f1c1020ac1e50cff58e5396dd8",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_a_e_comparison.csv": "b2926333aa70875ba6dc9fb68377d8d6649ffa7d91b634be9e772b860e6a6228",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_condensed_tree.csv": "423ae2b995fdcf4f69f77ca48629f6bde52c68f4e4b710799c7f2971d9efc72f",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_dbcv_common_child_sample.csv": "29857f4b2560be6822eba7180bedb65e35b93bcf61ba17de7d5ebcba508783d9",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_dbcv_parent_sample.csv": "45c1f791f45275216b01ffc200f30d9e0002e341c04d9c21d7e8ca7ea29dc3aa",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_d_e_agreement.csv": "5398739b8908cbc2bb04fc8978c2cc1f8a487f7fe760ecd59e410655eb77dd0a",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_d_e_agreement_strata.csv": "1401f4bc878af6e7fc819a565b97c0c9621a601dc7b7356f65684fa2b35c471a",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_e_only_hotspots.csv": "e4e3dd740ded628118e71420d9bd8fbf07ae07571541b27a6f7b48f9260a85f2",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_hotspot_correspondence.csv": "b4cb58a33db27ab07f73518efd002e3d110b27bc06d8ddbd856f29cfa5758b8a",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_hotspot_footprints.parquet": "61035227d0f3af0dbae2c9ce5d84013aa6df88626e0c2382148f0c188862674e",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_hotspot_summary.csv": "e18a93f3d500684a97ad2ff47671f544bf46cbff068bfd54c72f63af15d93423",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_low_density_districts.csv": "06839a1da8a26a81d424eb3a25f34664853c3bed3b1445e2931c167bb3c18a18",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_measured_children.parquet": "a48e9720e0d80203abb0d277a6e96a06fb7e1456fa7beb31287c3558827805ac",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_neighbourhoods.csv": "530077ff6c474936af1f1f6c864b63479c0bd2eb1005a2153925c8bb90675094",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_pairwise_agreement.csv": "6ddc8192fd43b298c8e5e699190bbb47552ce8fb1c8eff4ca4d577b544e541f8",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_parameter_evaluation.csv": "92651bea8da6b075f5a550f719f52e09d10467b2410a434dae9df4668551c6aa",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_parameter_geography.csv": "613fba75fdbafdbe3bd20e3d7bafc9e71fbf9f24fc7adf798b50415b3b2015a5",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_parameter_retention.csv": "90985123607425219e820236cc4d8ea736af40ec783a201892ca3a58df841621",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_reproducibility.json": "b258fddb67dd015461f6b7efde92df087a5d26e9e38bbe3424ae50d8b85a329d",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_retention.csv": "0a7ae3c6a090ba84f9bbdd8ab413c401de93d32b7e39df63462fbd277f22ed58",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_selected_configuration.json": "19c6f600677a75fa1b6c20b7d3d497685a615f521f94a5bfa67edc69f772554b",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_sensitivity.csv": "159e896ef03a27bb701e07e1586e5e014751ec6a692fdfa614e979049b14e154",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_shortlist.csv": "595861272b5e331468d3b2104bb98011ecc60bf40c37f57eff9259f041f3511d",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_validation_report.json": "50b31a7fe85d4bb9ad62e9a6682acb882abe10dcf8a379c46e1895c14f9121c3",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_abcd_comparison.csv": "45e2310124773a1876bb658826eb08b0b2f136f17decb5a87d8c306f4affa56f",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_clustered_units.parquet": "6291f07defbc17e4fcd9c2d0a9011e6490bf4ab7a10fbf0d8830612dfca58e49",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_cluster_sizes.csv": "be224f734dcaa860625adcfd2cb6c414e9cff3970042c8bac50ebb24f6cbab8e",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_dbcv_audit.csv": "75ecc8ace379cfb42b834e70335fc32e035daa2ad6fd140473cc6d893d5d439c",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_dbcv_sample_manifest.csv": "e2ac414750179b52d42fb640fccffdb8d448140fb6b0d94a3b7d664f78af59ba",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_hotspot_footprints.parquet": "6ab2de130db9f2cf435628b865ea777b5c310a6a59ae3578a700d9578bfd52ab",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_hotspot_summary.csv": "069176bd8a401418a5bb94159979c2e74dce9761c209eb0e3d9a0154fc86edba",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_metadata.json": "c40525d1b2ade724a05627c67c10b123af3af858343aff740deb121e93ab7b78",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_neighbourhood_statistics.csv": "ab5bd685e80e724988053a4f50ce57abc57d4f2839d3e8ec0b0dfe18e0dd2498",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_pairwise_agreement.csv": "2287d0c4bb341c58fc3aa95aa723c6185ecfa4c9b5c4475a96a9ac9d70191d7f",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_parameter_evaluation.csv": "999a9ab4fd3280777a31c61787601ef1a75dd6824be5af349ec651906115e2d9",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_persistence.csv": "19873622a8deb5fa5630be7d1e29a0c612bcbf9aebe30b378ca14e07305b0392",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_sensitivity.csv": "43beee30af588f7b3eb60661f931602fcf59817d15a9e1f7b4e507c0fb6803c3",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_support_distribution.csv": "c50d994e6e376dcea0c358467a24f907309c7c7deed157adca09c37823dbce50",
+    "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_validation_report.json": "801dae02e1a7c8af9ce6bc83d6e539c51a2c7f353b58fe8b15feafd13deaf608",
+    "Datasets/processed/dbscan_hotspots/resolution_experiments/approach_comparison.csv": "af35b95a9a4eb997dff4d2bfa8f6f477bd00e9a64ebcd617e50395c111dfe258",
+    "Datasets/processed/dbscan_hotspots/resolution_experiments/dbscan_three_approaches.png": "f93fc5422ffe1b1bd0ec4796bd25bc07528a673beb976868d4df6afcb72f9637",
+    "Datasets/processed/dbscan_hotspots/resolution_experiments/experiment_c_measured_tiles.parquet": "3c3b3ed8edefd83dc61449bb4495a096798e527403de1d2960f21e211afd95d1",
+    "Datasets/processed/dbscan_hotspots/resolution_experiments/experiment_c_parent_support.csv": "90235f8cd907d04694a311fa5564fc653e0956c95bbb01799309e8ac46ac7453",
+    "Datasets/processed/dbscan_hotspots/resolution_experiments/experiment_c_radius_sensitivity.csv": "96715cefba46d9e24ad09957c1db4f465bfa542d5726eef14d8435cd8cfff41f",
+    "Datasets/processed/dbscan_hotspots/resolution_experiments/footprint_overlap.csv": "44594c875e915b01e9753b19e45aaa72c53feb06f2b01611d5d7064ae6c7770a",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/figures/dbscan_hdbscan_condensed_tree.png": "fa6f9fdf69fdb8d0d84ff452d75c9b5f40d97cdb84e2ffb3ebdc7d0bf6901328",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/figures/dbscan_hdbscan_d_e_agreement.png": "3e3f87b77d11d2ff4ed4dc6f1836857864fefd5daa75510db80628b2d0418ffb",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/figures/dbscan_hdbscan_hotspot_profiles.png": "c6e975c0be84872af6660485d5c290fa65bcd09c381facecfc8c90a6bd38cba9",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/figures/dbscan_hdbscan_method_maps.png": "daf49ea2d64544b20d2f3e7d61045ab32b5cfbba732b35da062188ea7074a589",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/figures/dbscan_hdbscan_mst_examples.png": "49cb60a61be09d16af2090d3fcb7a42584374fefd775380e153f298e283798c2",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/figures/dbscan_hdbscan_national_hotspots.png": "14d846c9465d1650947780cf753706067eba3ed4efb36f6652fcf6b80d6f6fb6",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/figures/dbscan_hdbscan_parameter_grid.png": "37816725213b1c073aaefcfbb570e9c731e4375ebf49254000de9bded2289c9d",
+    "Datasets/processed/dbscan_hotspots/hdbscan_experiment/figures/dbscan_hdbscan_representation.png": "f5c38da3c55282ea670539bc520eb37c25d55cb6bf8c6da7712a51a3ede4da31",
+    "Datasets/processed/dbscan_hotspots/parent_aware/figures/dbscan_four_experiment_agreement.png": "759ddf1999291768426d4fef404cb25694e355c0da6332589a87b276f255e5f4",
+    "Datasets/processed/dbscan_hotspots/parent_aware/figures/dbscan_four_experiment_maps.png": "d1bcbb11369a191bb87b32e9b741061f7afbeca35c1aa764cfd3a8cef30f09f2",
+    "Datasets/processed/dbscan_hotspots/parent_aware/figures/dbscan_four_experiment_representation.png": "964bd6540b41711cdd74faa31ddc918ec06f7680e9ed26ec7499b0ff8bcc6a3b",
+    "Datasets/processed/dbscan_hotspots/parent_aware/figures/dbscan_parent_aware_concentration.png": "c5c68795856894a18d7743dc0bebbae95de429063aa1de34782e5b8b71e85512",
+    "Datasets/processed/dbscan_hotspots/parent_aware/figures/dbscan_parent_aware_grid.png": "373ad31856460fc425e751641b42f90f95f0f95002a18bc3335c3f032b57fa43",
+    "Datasets/processed/dbscan_hotspots/parent_aware/figures/dbscan_parent_aware_hotspot_examples.png": "4d1496d19534764e21fdad47abd001d399a4435add26b11a1d0528d5a4c063d4",
+    "Datasets/processed/dbscan_hotspots/parent_aware/figures/dbscan_parent_aware_support.png": "de686da40e3d71e8d5c6e3f138441eb3b357145219800fbdf405f4493c9b87e5",
+    "Datasets/processed/investigation_exploration/figures/adverse_measured_footprints.png": "9c0c2fd3635d01fa78faeaa92218ccedd0f07200af799f02e54d601ebf8825f4",
+    "Datasets/processed/investigation_exploration/figures/adverse_parents_interactive.html": "11ab7157901613f0dab91727739b23936df4731e222751c2b77254e9136b67c4",
+    "Datasets/processed/investigation_exploration/figures/evidence_density.png": "da1bce9417341914280e50988a478853cf37406b810e761da230dee7e5d92529",
+    "Datasets/processed/investigation_exploration/figures/hotspots_interactive.html": "0ea3e651c31edeaf93524c12d3b245869cf26b19ee8b36ebe8860253ffed1ab0",
+    "Datasets/processed/investigation_exploration/figures/hotspot_correlations.png": "9984109ff965708b85d89895fd581ac9cbf9fba9662e52cca0baff58559565e2",
+    "Datasets/processed/investigation_exploration/figures/hotspot_distributions.png": "84b67cc30e2ad21655ac04370df0dec9242ccad9b08b8e4f33f5f6ab08f79d9e",
+    "Datasets/processed/investigation_exploration/figures/parents_interactive.html": "9a0dc95d47419820b29867f9ebe4aeca7eece2de6bfe06abc404bdfb458fd81f",
+    "Datasets/processed/investigation_exploration/figures/parent_correlations.png": "4dc55d01eb0021448f7aaebe96d6077996cc98be38c14cf5affc7e215e7346c9",
+    "Datasets/processed/investigation_exploration/figures/parent_distributions.png": "15250539dc09e90dbb142f15fa85927215ca6711d7066c797ed7eea6511bbb2a",
+    "Datasets/processed/investigation_exploration/figures/pareto_tradeoffs.png": "5fe407a57b767c7c68f1fa1ff5c6f95e5aa1f9f813b3129e599114ff5b5da6a3",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_adverse_concentration.png": "675f956bb06e6647081b6fe7d119d08c4db64b1feaecfb574f215dc5d6e39939",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_concentrated.png": "b56cbaf516a091b34269b1a35837dbb4604f600139f30a2b6761c7030df12cc5",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_distributions.png": "8cefca0995a6664ac0a0ce6db3f89f46ff056a96105da9c5ed82942c4624aecf",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_high_exposure.png": "448d008f6be83f095398938c93278ef213114e4f6cb84c4054253f482888299f",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_local.png": "421b3961cc82bea2dd5f62094372583c564509c848535652d83565e6488f363b",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_multi_metric.png": "e047e9965c15c5de901ebecfcd0f332d519c40431bbc69e3328a7c60c55d8881",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_overlap.png": "14590f10198b695f24046a527292846fce9ace218bfd56d576194d1f8c331565",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_single_extreme.png": "0f39ba531150aece109dc06e1b2b69afca561b1512f4f668660af7b092f05c78",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_upset.png": "428b3caa07816d97c407b8dd519b04554101a5ea14f425df4943dc5b7a4bd2bb",
+    "Datasets/processed/investigation_tags_v1/figures/hotspots_verify.png": "bb40f5c3b97ada3135f369d6186d22c8b040f4d21b4c14a069451e614170f9f7",
+    "Datasets/processed/investigation_tags_v1/figures/parents_concentrated.png": "02194ac8bcec4877ca3e03bb5f52e95154fddab5fdea3671847d29be77606acb",
+    "Datasets/processed/investigation_tags_v1/figures/parents_distributions.png": "ec5e5018aa1ae7849d696230e5ab7bfdd4a42b37cea32b706cb13ebecd32eb36",
+    "Datasets/processed/investigation_tags_v1/figures/parents_high_exposure.png": "3c91a902d0527811ca4139d7a77e6fe7b8ca394a9f66c6172a437c270c8f2011",
+    "Datasets/processed/investigation_tags_v1/figures/parents_isolated.png": "32a5491df41d41b302baabc67f2e4ddcbcf6521322d94388254a169e855ccfa4",
+    "Datasets/processed/investigation_tags_v1/figures/parents_local.png": "1878998d268a42f954191545b2992dc6de7bd6351981e66ffb6e897226f8c329",
+    "Datasets/processed/investigation_tags_v1/figures/parents_multi_metric.png": "d77c9f28749c56921e48899a632de21a1d70f1983e40c3ec1b3552a9f2d2106a",
+    "Datasets/processed/investigation_tags_v1/figures/parents_overlap.png": "b7914937c7151336d4e7cc99fba4b9c528f62e410a0faa3e129cb138e8db029b",
+    "Datasets/processed/investigation_tags_v1/figures/parents_single_extreme.png": "9091b6777f45fb68a5d2d3a121fced360a7895747986374a0d5d1b214ad16bd1",
+    "Datasets/processed/investigation_tags_v1/figures/parents_upset.png": "2707e67bfdbab8992450f8456b7c4aebe854627c39c005c53c5d7cb5854cc767",
+    "Datasets/processed/investigation_tags_v1/figures/parents_verify.png": "f5d87dfd4c8afc70a3d9579ac948a078ebef05767c92ae6b35fe28c95b994cde",
+    "Datasets/processed/investigation_tags_v1/figures/primary_hotspots.png": "e9619f29c59400387d84fa68ab361d04ff563a169c1caf41adaa535ccd9f5e94",
+    "Datasets/processed/isolation_forest/figures/if_isolated_case_studies.png": "27a5ebb60c5cf5074ffcca74a3396cab9b5c3a169c5948440cb9ff11adada7e4",
+    "Datasets/processed/isolation_forest/figures/if_national_anomaly_maps.png": "547d230dcb63e659d1745daf9d326c26b66aa17cb61b47cd3678f4b4fb865ae1",
+    "Datasets/processed/isolation_forest/figures/if_residuals_and_model_comparison.png": "e3e8348711a3dbf750a856212c5823bfe26c22b6805aa1c891df389a8203ca87",
+    "Datasets/processed/isolation_forest/figures/if_sampling_and_stability.png": "edf11deac0d3350c1f343ee0c8912886ba60e1a1f26a7273882167ab271e9fcf",
+    "Datasets/processed/isolation_forest/figures/if_scores_and_context.png": "fd1c6c79227b3f0f9df1b3539c96304a13fc587d32bf403c9c7637e07e531b09",
+    "Datasets/processed/isolation_forest_audit/figures/if_audit_comparisons.png": "6ea80ea721cf4ed07b074a76b52617984d212890cc69eae15212c6b95f6095ad",
+    "Datasets/processed/isolation_forest_audit/figures/if_audit_isolated_cases.png": "f73cf35c6511e76a34a3eeb020c046fb430c0a6f75d244bca7a72c47003e55a0",
+    "src/dbscan_figures.py": "754ed569fc70b15b7b150546272cb7f78cc5054c0deb126023cd684c3e36de14",
+    "src/dbscan_hotspots.py": "adfc010420cd468e771aa3ec94e4926fbb54e051560a894ec2ee64e58678e7a8",
+    "src/feature_engineering.py": "a1ff1e661fa0ec7593f5a24ba0bfe7c19dbad167b298b86b4a6f867ed4a756de",
+    "src/hdbscan_figures.py": "09903f862eba4cba9e605e999aff660fce9978f5c0e61f9c4465ed88ffa8a6b4",
+    "src/hdbscan_hotspots.py": "e88befd547ce58abf15ca30cd7e42977829097c1c2904a5a7fb845f8f5d016bc",
+    "src/investigation_exploration.py": "108c579226205c6a5356346f5e2f86648463ec24116f2e6bf17f7e47e9fa0d62",
+    "src/investigation_figures.py": "55614663745b70b8ec6fc31cd30686fd7861074a37db3d27e6c06154ec4887a8",
+    "src/investigation_tags.py": "f6e660735349393d787adf1a2abf72216ab25d27226dd8fd2c9457261d4e651d",
+    "src/isolation_anomalies.py": "00599ba351fc11cbfe0d576fc78486b28be89d8e5c7723222443d681a9647ddd",
+    "src/isolation_audit.py": "2587ace02a570485f5b3643008c706346b848ec6842ee501f4fa42f1a0cca224",
+    "src/isolation_audit_figures.py": "e31ccfb28dbb3165bfed368fb808c89a3b4b5fd67a125940a6d1093d9f6bdfeb",
+    "src/isolation_figures.py": "c3dc6f3e332d3ed99b491d0e5c5376f67576d7220a7656870919ab91d84cefc2",
+    "src/parent_aware_analysis.py": "04b171257559f2cab82918b3a3fb38d4f06b792ebb489a1b8ba282604c6493ae",
+    "src/parent_aware_dbscan.py": "feb89ebd1184f6c82d86a0bf2fc52cc7ac0676ea6385fe2290052450fc268c67",
+    "src/spatial_adaptive.py": "32f3771279ad706850563d3d65b82f9eea2acd7d01e5368d2b7269762e5d75d8",
+    "src/spatial_aggregation.py": "9919da1e231fcca433d353afe72aae28bffecf2dc41ca2952fdb21301efb591c",
+    "src/spatial_diagnostics.py": "13251be0e0d34471969a47b6315f8ef4038cf14b726e1810159ab3f7d2a3749f",
+    "src/spatial_integration.py": "33e4de69c8b260d6101c9a0cb80bdccec7dc4488fe6f8138046e22131aeb738f",
+    "src/tag_figures.py": "b88626412420fee97b47cdab62fcd87322f423ad99f424345d92dd76af257c08",
+    "notebooks/03_spatial_integration.ipynb": "69c13b49448d43ab02a2da1ce39168f06ea35497d8338b31afefef4937135d47",
+    "notebooks/04_adaptive_aggregation.ipynb": "bf51f3cd7b7d991ba9c298ff0925e355fb791469f4faf1cca5158bf68488e2ff",
+    "notebooks/04_eda.ipynb": "caee13f185efe4816a9b79fe8e1177085a72b535acde9ef9d7e43f261bb4694c",
+    "notebooks/05_adaptive_sampling_bias.ipynb": "8063546131456010dce6f8493b9991f63690af083ba52bd9a4a46bee3b6be552",
+    "notebooks/06_population_representation.ipynb": "09b2f0d4e3e50a5ab9c4b79fc43de278ca039169c97fb4f7c48916beb73c4429",
+    "notebooks/07_adaptive_feature_preparation.ipynb": "25e1274dc365dabb3bd9866bd15bd9a3cb5bdf986efdd203948ebc6b3ff60401",
+    "notebooks/08_kmeans_network_profiles.ipynb": "0282fa3e049c68064741fd04889c814b14ae4949ce1df8d486a429745cd72eb5",
+    "notebooks/09_dbscan_hotspots.ipynb": "f7d5fcafad4c10d020a19b0e0da1e2216aedaa9cde038b153d4ae7455a49a27e",
+    "notebooks/10_dbscan_resolution_experiments.ipynb": "13a489509fd990da3ef0e6a70240e1516c71a095aa7c187a793e14f835cf587b",
+    "notebooks/11_parent_aware_dbscan.ipynb": "659b76971b501fefc34c666f5b1239d5a7d6b8278ad1f97d311d05051b0b91b2",
+    "notebooks/12_hdbscan_hotspots.ipynb": "83bb9b17f131302ba31050c752f2df5fd6333c897abd8702e91993692a93b84a",
+    "notebooks/13_isolation_forest_anomalies.ipynb": "8aeea8d209baaa6e6f117d9fd12d1b2f4ae08bc3195bec1be386e6af1f50afa8",
+    "notebooks/14_isolation_forest_final_audit.ipynb": "ef1d36d877fa73f9e6c3028caccae995ec4158a6f35d60198ae11fbb43a5dca8",
+    "notebooks/15_investigation_priority_exploration.ipynb": "aac1b0e9f91fa6f35eb60d851d9ccdbc2d8b9eafcbe1f4ead97a192cf9f07861",
+    "notebooks/16_investigation_tagging.ipynb": "2816ce81789c47d68730a891e7d699679d83f4021b6beb77e07b0a3e509ca25d",
+    "notebooks/DatasetInspection.ipynb": "2a7a17343c6b38b7a81bf404373a21ad3a1332ef44bca9833ceacaf0151c8e2d",
+    "notebooks/PakistanReliabilityAnalysis.ipynb": "e2a0d299f2d74e80bac3d78cababafa3590ba3ca47b740ae9a10d9905c2a6158",
+    "tests/test_hdbscan_hotspots.py": "ab9e9f2859a81dd47a5b0736b7e0ff85c23fdbc871f6adf305afe4d04d677045",
+    "tests/test_isolation_anomalies.py": "0e80bf6f8feb72e6522710b490961af69e77cf3061f825822c892b0ed975c841",
+    "tests/test_parent_aware_dbscan.py": "ee8904b9f2f045b8196e313244ff8f064a554e1cad3efe8bc3d7d2a1585fe640"
+  },
+  "checks": {
+    "Stage 1 manifest": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Manifest round trip": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Manifest file coverage": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity overview": {
+      "status": "PASS",
+      "detail": null
+    },
+    "overview count": {
+      "status": "PASS",
+      "detail": 134
+    },
+    "Integrity methodology": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Methodology": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity units": {
+      "status": "PASS",
+      "detail": null
+    },
+    "units count": {
+      "status": "PASS",
+      "detail": 28202
+    },
+    "units values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "units string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "units coordinates": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity children": {
+      "status": "PASS",
+      "detail": null
+    },
+    "children count": {
+      "status": "PASS",
+      "detail": 57105
+    },
+    "children values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "children string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "children coordinates": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity evidence": {
+      "status": "PASS",
+      "detail": null
+    },
+    "evidence count": {
+      "status": "PASS",
+      "detail": 14662
+    },
+    "evidence values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "evidence string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity primary": {
+      "status": "PASS",
+      "detail": null
+    },
+    "primary count": {
+      "status": "PASS",
+      "detail": 213
+    },
+    "primary values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "primary string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "primary coordinates": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity exploratory": {
+      "status": "PASS",
+      "detail": null
+    },
+    "exploratory count": {
+      "status": "PASS",
+      "detail": 146
+    },
+    "exploratory values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "exploratory string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "exploratory coordinates": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity e_support": {
+      "status": "PASS",
+      "detail": null
+    },
+    "e_support count": {
+      "status": "PASS",
+      "detail": 5247
+    },
+    "e_support values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "e_support string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity d_stability": {
+      "status": "PASS",
+      "detail": null
+    },
+    "d_stability count": {
+      "status": "PASS",
+      "detail": 213
+    },
+    "d_stability values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "d_stability string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity districts": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography districts": {
+      "status": "PASS",
+      "detail": null
+    },
+    "districts boundaries": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity regions": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography regions": {
+      "status": "PASS",
+      "detail": null
+    },
+    "regions boundaries": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity D_sensitivity": {
+      "status": "PASS",
+      "detail": null
+    },
+    "D_sensitivity count": {
+      "status": "PASS",
+      "detail": 6
+    },
+    "D_sensitivity values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "D_sensitivity string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity E_sensitivity": {
+      "status": "PASS",
+      "detail": null
+    },
+    "E_sensitivity count": {
+      "status": "PASS",
+      "detail": 9
+    },
+    "E_sensitivity values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "E_sensitivity string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity centroids": {
+      "status": "PASS",
+      "detail": null
+    },
+    "centroids count": {
+      "status": "PASS",
+      "detail": 28202
+    },
+    "centroids values and nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "centroids string keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "centroids coordinates": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B12131197496886": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B12131197496886": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B12131197496886": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B13103305311428": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B13103305311428": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B13103305311428": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B14200626987030": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B14200626987030": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B14200626987030": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B14801046863917": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B14801046863917": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B14801046863917": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B15400988410735": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B15400988410735": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B15400988410735": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B15772684086405": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B15772684086405": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B15772684086405": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B16229286740920": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B16229286740920": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B16229286740920": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B16642002578662": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B16642002578662": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B16642002578662": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B1682888309057": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B1682888309057": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B1682888309057": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B17299889022075": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B17299889022075": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B17299889022075": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B1823729187559": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B1823729187559": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B1823729187559": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B18598484376654": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B18598484376654": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B18598484376654": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B20597403673155": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B20597403673155": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B20597403673155": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B20865875838110": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B20865875838110": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B20865875838110": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B21768890659919": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B21768890659919": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B21768890659919": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B21915843923455": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B21915843923455": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B21915843923455": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B22387790384986": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B22387790384986": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B22387790384986": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B23022038026088": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B23022038026088": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B23022038026088": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B2308432859426": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B2308432859426": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B2308432859426": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B23239720560539": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B23239720560539": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B23239720560539": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B23430003294099": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B23430003294099": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B23430003294099": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B23862504488885": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B23862504488885": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B23862504488885": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B25298003092130": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B25298003092130": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B25298003092130": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B26464882384366": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B26464882384366": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B26464882384366": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B26577032556552": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B26577032556552": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B26577032556552": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B26719874374651": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B26719874374651": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B26719874374651": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B26859334855917": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B26859334855917": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B26859334855917": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B27649716403559": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B27649716403559": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B27649716403559": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B27830056943813": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B27830056943813": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B27830056943813": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B28622897485714": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B28622897485714": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B28622897485714": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B28972514409475": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B28972514409475": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B28972514409475": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B29446283722767": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B29446283722767": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B29446283722767": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B29754005745018": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B29754005745018": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B29754005745018": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B30596908956193": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B30596908956193": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B30596908956193": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B30767037286038": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B30767037286038": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B30767037286038": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B31739669029238": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B31739669029238": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B31739669029238": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B32191549390646": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B32191549390646": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B32191549390646": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B32204184346600": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B32204184346600": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B32204184346600": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B32215659556771": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B32215659556771": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B32215659556771": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B32751067519836": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B32751067519836": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B32751067519836": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B34411943019080": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B34411943019080": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B34411943019080": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B34805202457071": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B34805202457071": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B34805202457071": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B35391658041951": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B35391658041951": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B35391658041951": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B36839649837975": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B36839649837975": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B36839649837975": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B38030723714004": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B38030723714004": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B38030723714004": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B38322767851144": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B38322767851144": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B38322767851144": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B38629666189036": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B38629666189036": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B38629666189036": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B38683933016378": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B38683933016378": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B38683933016378": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B41234063564687": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B41234063564687": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B41234063564687": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B42304807802578": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B42304807802578": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B42304807802578": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B42622960326962": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B42622960326962": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B42622960326962": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B42646674386444": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B42646674386444": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B42646674386444": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B43291036971702": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B43291036971702": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B43291036971702": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B44072502651200": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B44072502651200": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B44072502651200": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B44161758981040": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B44161758981040": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B44161758981040": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B4455678944208": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B4455678944208": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B4455678944208": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B4501326709334": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B4501326709334": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B4501326709334": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B48638774730553": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B48638774730553": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B48638774730553": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B50446487473862": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B50446487473862": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B50446487473862": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B50890866292234": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B50890866292234": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B50890866292234": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B51759395267564": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B51759395267564": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B51759395267564": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B51859318553172": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B51859318553172": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B51859318553172": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B5290989463048": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B5290989463048": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B5290989463048": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B54543999554058": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B54543999554058": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B54543999554058": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B54641049915201": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B54641049915201": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B54641049915201": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B54820968474924": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B54820968474924": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B54820968474924": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B5489538040587": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B5489538040587": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B5489538040587": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B56660655916531": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B56660655916531": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B56660655916531": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B58460659990096": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B58460659990096": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B58460659990096": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B58775414711985": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B58775414711985": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B58775414711985": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B59402591516435": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B59402591516435": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B59402591516435": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B59869695415818": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B59869695415818": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B59869695415818": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B60197431758635": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B60197431758635": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B60197431758635": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B60768586772273": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B60768586772273": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B60768586772273": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B61639308877263": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B61639308877263": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B61639308877263": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B62209958986210": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B62209958986210": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B62209958986210": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B63600208820336": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B63600208820336": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B63600208820336": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B65225606899244": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B65225606899244": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B65225606899244": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B67519654827672": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B67519654827672": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B67519654827672": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B67546626351137": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B67546626351137": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B67546626351137": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B6836012758055": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B6836012758055": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B6836012758055": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B69228625055363": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B69228625055363": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B69228625055363": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B69285996327123": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B69285996327123": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B69285996327123": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B69357780596584": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B69357780596584": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B69357780596584": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B70654897803928": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B70654897803928": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B70654897803928": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B71710273368216": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B71710273368216": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B71710273368216": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B72099397094801": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B72099397094801": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B72099397094801": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B72319484655962": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B72319484655962": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B72319484655962": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B73183566855264": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B73183566855264": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B73183566855264": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B73341627633867": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B73341627633867": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B73341627633867": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B7493488405198": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B7493488405198": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B7493488405198": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B76176565270219": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B76176565270219": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B76176565270219": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B76224452680958": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B76224452680958": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B76224452680958": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B7720427584286": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B7720427584286": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B7720427584286": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B77924130965412": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B77924130965412": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B77924130965412": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B78019453337506": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B78019453337506": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B78019453337506": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B80474055533549": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B80474055533549": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B80474055533549": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B82635502895377": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B82635502895377": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B82635502895377": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B82668365972315": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B82668365972315": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B82668365972315": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B8268700226497": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B8268700226497": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B8268700226497": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B83330290497883": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B83330290497883": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B83330290497883": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B83658797775488": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B83658797775488": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B83658797775488": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B85525148994618": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B85525148994618": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B85525148994618": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B86178318026607": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B86178318026607": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B86178318026607": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B8650972083895": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B8650972083895": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B8650972083895": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B87869837926518": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B87869837926518": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B87869837926518": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B87989471415056": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B87989471415056": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B87989471415056": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B88575836455909": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B88575836455909": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B88575836455909": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B88946568603143": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B88946568603143": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B88946568603143": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B89354468833127": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B89354468833127": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B89354468833127": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B90085622971238": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B90085622971238": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B90085622971238": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B90188516769392": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B90188516769392": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B90188516769392": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B91759385923899": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B91759385923899": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B91759385923899": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B9223657476240": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B9223657476240": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B9223657476240": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B93066332735048": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B93066332735048": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B93066332735048": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B93676834347854": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B93676834347854": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B93676834347854": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B9433452201095": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B9433452201095": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B9433452201095": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B94762561978549": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B94762561978549": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B94762561978549": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B95498631357926": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B95498631357926": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B95498631357926": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B96238824435085": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B96238824435085": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B96238824435085": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B96807968308184": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B96807968308184": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B96807968308184": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B96871248049810": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B96871248049810": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B96871248049810": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B9705850748557": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B9705850748557": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B9705850748557": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B97221044670338": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B97221044670338": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B97221044670338": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B98253139907552": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B98253139907552": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B98253139907552": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity footprints/23200576B98660593522909": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Geography footprints/23200576B98660593522909": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Clipped footprint footprints/23200576B98660593522909": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Integrity chunk_index": {
+      "status": "PASS",
+      "detail": null
+    },
+    "chunk_index count": {
+      "status": "PASS",
+      "detail": 126
+    },
+    "District chunk index": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Administrative keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Parent keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Unclassified parents": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Hotspot keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "E support links": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Map model nulls": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Contextual missing evidence": {
+      "status": "PASS",
+      "detail": null
+    },
+    "parents tag_multi_metric": {
+      "status": "PASS",
+      "detail": 2953
+    },
+    "parents tag_single_extreme": {
+      "status": "PASS",
+      "detail": 1351
+    },
+    "parents tag_high_exposure": {
+      "status": "PASS",
+      "detail": 1336
+    },
+    "parents tag_concentrated": {
+      "status": "PASS",
+      "detail": 2060
+    },
+    "parents tag_isolated": {
+      "status": "PASS",
+      "detail": 86
+    },
+    "parents tag_verify": {
+      "status": "PASS",
+      "detail": 2904
+    },
+    "parents pareto_raw": {
+      "status": "PASS",
+      "detail": 133
+    },
+    "parents pareto_mean": {
+      "status": "PASS",
+      "detail": 12
+    },
+    "parents pareto_max": {
+      "status": "PASS",
+      "detail": 8
+    },
+    "hotspots tag_multi_metric": {
+      "status": "PASS",
+      "detail": 40
+    },
+    "hotspots tag_single_extreme": {
+      "status": "PASS",
+      "detail": 20
+    },
+    "hotspots tag_high_exposure": {
+      "status": "PASS",
+      "detail": 54
+    },
+    "hotspots tag_concentrated": {
+      "status": "PASS",
+      "detail": 165
+    },
+    "hotspots tag_adverse_concentration": {
+      "status": "PASS",
+      "detail": 20
+    },
+    "hotspots tag_verify": {
+      "status": "PASS",
+      "detail": 66
+    },
+    "hotspots pareto_concentration": {
+      "status": "PASS",
+      "detail": 60
+    },
+    "hotspots pareto_raw": {
+      "status": "PASS",
+      "detail": 53
+    },
+    "hotspots pareto_mean": {
+      "status": "PASS",
+      "detail": 13
+    },
+    "hotspots pareto_max": {
+      "status": "PASS",
+      "detail": 12
+    },
+    "Reference children": {
+      "status": "PASS",
+      "detail": {
+        "actual": 57105,
+        "expected": 57105
+      }
+    },
+    "Reference parents": {
+      "status": "PASS",
+      "detail": {
+        "actual": 28202,
+        "expected": 28202
+      }
+    },
+    "Reference eligible parents": {
+      "status": "PASS",
+      "detail": {
+        "actual": 14662,
+        "expected": 14662
+      }
+    },
+    "Reference eligible children": {
+      "status": "PASS",
+      "detail": {
+        "actual": 39044,
+        "expected": 39044
+      }
+    },
+    "Reference lower": {
+      "status": "PASS",
+      "detail": {
+        "actual": 6559,
+        "expected": 6559
+      }
+    },
+    "Reference higher": {
+      "status": "PASS",
+      "detail": {
+        "actual": 8103,
+        "expected": 8103
+      }
+    },
+    "Reference D": {
+      "status": "PASS",
+      "detail": {
+        "actual": 213,
+        "expected": 213
+      }
+    },
+    "Reference D children": {
+      "status": "PASS",
+      "detail": {
+        "actual": 12006,
+        "expected": 12006
+      }
+    },
+    "Reference E": {
+      "status": "PASS",
+      "detail": {
+        "actual": 146,
+        "expected": 146
+      }
+    },
+    "Reference E children": {
+      "status": "PASS",
+      "detail": {
+        "actual": 14824,
+        "expected": 14824
+      }
+    },
+    "Reference shared": {
+      "status": "PASS",
+      "detail": {
+        "actual": 11212,
+        "expected": 11212
+      }
+    },
+    "Reference IF-A": {
+      "status": "PASS",
+      "detail": {
+        "actual": 734,
+        "expected": 734
+      }
+    },
+    "Reference adverse": {
+      "status": "PASS",
+      "detail": {
+        "actual": 291,
+        "expected": 291
+      }
+    },
+    "Reference isolated": {
+      "status": "PASS",
+      "detail": {
+        "actual": 86,
+        "expected": 86
+      }
+    },
+    "Reference Pareto parents": {
+      "status": "PASS",
+      "detail": {
+        "actual": 133,
+        "expected": 133
+      }
+    },
+    "Reference Pareto D": {
+      "status": "PASS",
+      "detail": {
+        "actual": 53,
+        "expected": 53
+      }
+    },
+    "Reference tagged parents": {
+      "status": "PASS",
+      "detail": {
+        "actual": 5686,
+        "expected": 5686
+      }
+    },
+    "Reference tagged hotspots": {
+      "status": "PASS",
+      "detail": {
+        "actual": 191,
+        "expected": 191
+      }
+    },
+    "Isolated rule": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Jhal Magsi sensitivity": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Unknown exposure": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Parent conservation population": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Parent conservation pakistan_area_km2": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Parent conservation tests": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Child counts": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Test weighting avg_d_mbps": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Test weighting avg_u_mbps": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Test weighting avg_lat_ms": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Cross-district attribution": {
+      "status": "PASS",
+      "detail": 275
+    },
+    "d membership and warning": {
+      "status": "PASS",
+      "detail": null
+    },
+    "d coverage": {
+      "status": "PASS",
+      "detail": null
+    },
+    "d membership fractions": {
+      "status": "PASS",
+      "detail": null
+    },
+    "e membership and warning": {
+      "status": "PASS",
+      "detail": null
+    },
+    "e coverage": {
+      "status": "PASS",
+      "detail": null
+    },
+    "e membership fractions": {
+      "status": "PASS",
+      "detail": null
+    },
+    "D E unique coverage": {
+      "status": "PASS",
+      "detail": 15618
+    },
+    "multiple tags unique coverage": {
+      "status": "PASS",
+      "detail": 13212
+    },
+    "National denominators": {
+      "status": "PASS",
+      "detail": null
+    },
+    "National tag frequencies": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary keys": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary national PAK": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary region 70912109B12169979015230": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary region 70912109B38683933016378": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary region 70912109B54485417915534": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary region 70912109B7720427584286": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary region 70912109B8393927546319": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary region 70912109B89717923239242": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary region 70912109B90439427603182": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B12131197496886": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B13103305311428": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B14200626987030": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B14801046863917": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B15400988410735": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B15772684086405": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B16229286740920": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B16642002578662": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B1682888309057": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B17299889022075": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B1823729187559": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B18598484376654": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B20597403673155": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B20865875838110": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B21768890659919": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B21915843923455": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B22387790384986": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B23022038026088": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B2308432859426": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B23239720560539": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B23430003294099": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B23862504488885": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B25298003092130": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B26464882384366": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B26577032556552": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B26719874374651": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B26859334855917": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B27649716403559": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B27830056943813": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B28622897485714": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B28972514409475": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B29446283722767": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B29754005745018": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B30596908956193": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B30767037286038": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B31739669029238": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B32191549390646": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B32204184346600": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B32215659556771": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B32751067519836": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B34411943019080": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B34805202457071": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B35391658041951": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B36839649837975": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B38030723714004": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B38322767851144": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B38629666189036": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B38683933016378": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B41234063564687": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B42304807802578": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B42622960326962": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B42646674386444": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B43291036971702": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B44072502651200": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B44161758981040": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B4455678944208": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B4501326709334": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B48638774730553": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B50446487473862": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B50890866292234": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B51759395267564": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B51859318553172": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B5290989463048": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B54543999554058": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B54641049915201": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B54820968474924": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B5489538040587": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B56660655916531": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B58460659990096": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B58775414711985": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B59402591516435": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B59869695415818": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B60197431758635": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B60768586772273": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B61639308877263": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B62209958986210": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B63600208820336": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B65225606899244": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B67519654827672": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B67546626351137": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B6836012758055": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B69228625055363": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B69285996327123": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B69357780596584": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B70654897803928": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B71710273368216": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B72099397094801": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B72319484655962": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B73183566855264": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B73341627633867": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B7493488405198": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B76176565270219": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B76224452680958": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B7720427584286": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B77924130965412": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B78019453337506": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B80474055533549": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B82635502895377": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B82668365972315": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B8268700226497": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B83330290497883": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B83658797775488": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B85525148994618": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B86178318026607": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B8650972083895": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B87869837926518": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B87989471415056": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B88575836455909": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B88946568603143": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B89354468833127": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B90085622971238": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B90188516769392": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B91759385923899": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B9223657476240": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B93066332735048": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B93676834347854": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B9433452201095": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B94762561978549": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B95498631357926": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B96238824435085": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B96807968308184": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B96871248049810": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B9705850748557": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B97221044670338": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B98253139907552": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Summary district 23200576B98660593522909": {
+      "status": "PASS",
+      "detail": null
+    },
+    "Protected files after export": {
+      "status": "PASS",
+      "detail": 302
+    },
+    "small support": {
+      "status": "WARN",
+      "detail": "128 D hotspots below ten parents, including 19 of 20 flagged for adverse share"
+    },
+    "child removal": {
+      "status": "WARN",
+      "detail": "Jhal Magsi sensitive to leave-one-child-out test"
+    },
+    "population gaps": {
+      "status": "WARN",
+      "detail": "161 unknown children, 101 unknown parents, two eligible parents without population or IF-C percentile"
+    },
+    "provenance": {
+      "status": "WARN",
+      "detail": "Boundary vintage and public redistribution permission not established by local files"
+    },
+    "district overlap": {
+      "status": "WARN",
+      "detail": "One ADM2 pair exceeds 1 m\u00b2 overlap, use union and assigned district IDs"
+    }
+  },
+  "changed": [],
+  "seconds": 62.87433859985322
+}
