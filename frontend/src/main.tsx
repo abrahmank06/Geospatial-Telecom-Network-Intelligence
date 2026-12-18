@@ -1,0 +1,108 @@
+import { StrictMode, useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Activity, BookOpen, CalendarDays, ChevronRight, Grid2X2, LayoutDashboard,
+  MapPinned, Menu, PanelLeftClose, PanelLeftOpen, RadioTower, ScanSearch, TrendingDown, X } from 'lucide-react'
+import { nationalOverview, type Overview } from './data'
+import { ErrorState, Loading, MapContainer, Notice, PageHeader, Section, Statistic } from './ui'
+import '@fontsource-variable/geist'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+import './styles.css'
+
+const pages = [
+  { path: '/', title: 'Overview', icon: LayoutDashboard, description: 'Mobile network performance across measured locations in Pakistan.' },
+  { path: '/network-explorer', title: 'Network Explorer', icon: MapPinned, description: 'Explore download speed, upload speed and latency at measured locations.' },
+  { path: '/hotspots', title: 'Hotspots', icon: RadioTower, description: 'Find areas where nearby locations show lower network performance.' },
+  { path: '/anomalies', title: 'Anomalies', icon: Activity, description: 'Review locations with unusual network performance and the evidence behind each result.' },
+  { path: '/investigations', title: 'Investigations', icon: ScanSearch, description: 'Compare locations and hotspots by the reasons they merit a closer look.' },
+  { path: '/methodology', title: 'Methodology', icon: BookOpen, description: 'Understand the measurements, reliability levels and limitations of this analysis.' },
+]
+
+function Preview() {
+  const [data, setData] = useState<Overview>()
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    let active = true
+    nationalOverview().then(row => { if (active) setData(row) })
+      .catch(() => { if (active) setFailed(true) })
+    return () => { active = false }
+  }, [attempt])
+  if (failed) return <ErrorState retry={() => { setFailed(false); setAttempt(n => n + 1) }} />
+  if (!data) return <Loading />
+  const share = data.eligible ? (100 * data.lower / data.eligible).toFixed(1) + '%' : 'Unavailable'
+  return <>
+    <dl className="stats">
+      <Statistic label="Analysed locations" value={data.eligible.toLocaleString('en-US')} icon={Grid2X2} />
+      <Statistic label="Lower performance" value={share} icon={TrendingDown} />
+      <Statistic label="Primary hotspots" value={String(data.primary_count)} icon={RadioTower} />
+    </dl>
+    <Section title="Network performance map"><MapContainer /></Section>
+    <Notice>Testing varies by area. Lower performance is relative to other analysed locations.
+      Areas without measurements have unknown performance.</Notice>
+  </>
+}
+
+function Sidebar({ close, compact }: { close?: () => void; compact: boolean }) {
+  return <div className="side-content">
+    <div className="brand"><RadioTower aria-hidden size={26} strokeWidth={2.2} />
+      {!compact && <span>Pak<span>Connect</span></span>}
+      {close && <button className="icon ml-auto" onClick={close} aria-label="Close navigation"><X /></button>}
+    </div>
+    <nav aria-label="Main">
+      {pages.map(({ path, title, icon: Icon }) => <NavLink key={path} to={path} end onClick={close}
+        aria-label={title} title={compact ? title : undefined}>
+        <Icon aria-hidden size={19} />{!compact && title}
+      </NavLink>)}
+    </nav>
+    <div className="period" title="Observation period, Q1 2025"><CalendarDays size={18} aria-hidden />
+      {!compact && <div>Observation period<strong>Q1 2025</strong></div>}
+    </div>
+  </div>
+}
+
+function AppShell() {
+  const { pathname } = useLocation()
+  const current = pages.find(page => page.path === pathname)
+  const drawer = useRef<HTMLDialogElement>(null)
+  const main = useRef<HTMLElement>(null)
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    document.title = (current?.title ?? 'Overview') + ' · PakConnect'
+    drawer.current?.close()
+    main.current?.focus()
+  }, [current])
+  useEffect(() => {
+    const wide = matchMedia('(min-width: 901px)')
+    const close = () => drawer.current?.close()
+    wide.addEventListener('change', close)
+    return () => wide.removeEventListener('change', close)
+  }, [])
+  return <div className={compact ? 'shell compact' : 'shell'}>
+    <aside className="sidebar"><Sidebar compact={compact} /></aside>
+    <dialog ref={drawer} aria-label="Site navigation" onClick={e => {
+      if (e.target === drawer.current) drawer.current.close()
+    }}><Sidebar compact={false} close={() => drawer.current?.close()} /></dialog>
+    <div className="workspace">
+      <header className="topbar">
+        <button className="icon desktop" aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
+          onClick={() => setCompact(!compact)}>{compact ? <PanelLeftOpen /> : <PanelLeftClose />}</button>
+        <button className="icon mobile" aria-label="Open navigation" onClick={() => drawer.current?.showModal()}><Menu /></button>
+        <span className="country">Pakistan</span><ChevronRight className="country" size={15} aria-hidden />
+        <span className="current">{current?.title}</span>
+        <span className="date ml-auto"><CalendarDays size={16} aria-hidden />Q1 2025</span>
+      </header>
+      <main ref={main} tabIndex={-1}>
+        <Routes>
+          {pages.map(page => <Route key={page.path} path={page.path} element={<>
+            <PageHeader title={page.title}>{page.description}</PageHeader>
+            {page.path === '/' && <Preview />}
+          </>} />)}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
+  </div>
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><AppShell /></HashRouter></StrictMode>)
