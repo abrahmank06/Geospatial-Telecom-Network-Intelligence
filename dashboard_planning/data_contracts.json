@@ -1,0 +1,2039 @@
+{
+  "version": "proposal-1",
+  "snapshot": "2025Q1",
+  "sources": {
+    "parent": "Datasets/processed/isolation_forest_audit/final_adaptive_parent_anomalies.parquet",
+    "child": "Datasets/processed/isolation_forest_audit/final_measured_child_anomalies.parquet",
+    "eligible": "Datasets/processed/investigation_tags_v1/parents_v1.parquet",
+    "primary": "Datasets/processed/investigation_tags_v1/hotspots_v1.parquet",
+    "exploratory": "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_hotspot_footprints.parquet",
+    "district": "Datasets/geoBoundaries-PAK-ADM2.geojson",
+    "region": "Datasets/geoBoundaries-PAK-ADM1.geojson",
+    "stability": "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_persistence.csv",
+    "replay": "Datasets/processed/isolation_forest_audit/hotspot_statistics_replayed.csv",
+    "cases": "Datasets/processed/isolation_forest_audit/isolated_case_audit.csv",
+    "context": "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_adaptive_parents.parquet",
+    "config": "Datasets/processed/investigation_tags_v1/tag_config.json",
+    "D": "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_metadata.json",
+    "E": "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_selected_configuration.json",
+    "IF": "Datasets/processed/isolation_forest_audit/final_isolation_forest_configuration.json",
+    "audit": "dashboard_planning/audit_validation.json",
+    "profiles": "notebooks/08_kmeans_network_profiles.ipynb",
+    "frontiers": "Datasets/processed/investigation_exploration/pareto_frontier_sizes.csv",
+    "D_sensitivity": "Datasets/processed/dbscan_hotspots/parent_aware/parent_aware_sensitivity.csv",
+    "E_sensitivity": "Datasets/processed/dbscan_hotspots/hdbscan_experiment/hdbscan_sensitivity.csv"
+  },
+  "datasets": {
+    "units": {
+      "purpose": "All measured adaptive locations",
+      "primary_key": "quadkey",
+      "format": "JSON records",
+      "fields": {
+        "quadkey": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "parent.quadkey",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "centroid_lon": {
+          "type": "number",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "parent.centroid_lon",
+          "transform": "copy",
+          "aggregation": "location indicator only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "centroid_lat": {
+          "type": "number",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "parent.centroid_lat",
+          "transform": "copy",
+          "aggregation": "location indicator only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "zoom_level": {
+          "type": "integer",
+          "nullable": false,
+          "units": "none",
+          "source": "parent.zoom_level",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": [
+            14,
+            15,
+            16
+          ],
+          "foreign_key": null
+        },
+        "district_id": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "parent.district_id",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "districts.shapeID"
+        },
+        "observation_reliability": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "parent.observation_reliability",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": [
+            "Higher",
+            "Low",
+            "Moderate",
+            "Very low"
+          ],
+          "foreign_key": null
+        },
+        "meets_modelling_threshold": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "parent.meets_modelling_threshold",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tests": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "parent.tests",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "devices_lower_bound": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "parent.devices_lower_bound",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "devices_upper_bound": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "parent.devices_upper_bound",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "measured_child_tiles": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "parent.measured_child_tiles",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "population": {
+          "type": "number",
+          "nullable": true,
+          "units": "estimated residents",
+          "source": "parent.population",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "population_density": {
+          "type": "number",
+          "nullable": true,
+          "units": "residents/km²",
+          "source": "parent.population_density",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pakistan_area_km2": {
+          "type": "number",
+          "nullable": false,
+          "units": "km²",
+          "source": "parent.pakistan_area_km2",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "population_valid_area_fraction": {
+          "type": "number",
+          "nullable": false,
+          "units": "fraction of footprint",
+          "source": "parent.population_valid_area_fraction",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "avg_d_mbps": {
+          "type": "number",
+          "nullable": false,
+          "units": "Mbps",
+          "source": "parent.avg_d_mbps",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "avg_u_mbps": {
+          "type": "number",
+          "nullable": false,
+          "units": "Mbps",
+          "source": "parent.avg_u_mbps",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "avg_lat_ms": {
+          "type": "number",
+          "nullable": false,
+          "units": "ms",
+          "source": "parent.avg_lat_ms",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "network_profile": {
+          "type": "string",
+          "nullable": true,
+          "units": "none",
+          "source": "parent.network_profile",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": [
+            "Higher Network Performance",
+            "Lower Network Performance"
+          ],
+          "foreign_key": null
+        }
+      }
+    },
+    "children": {
+      "purpose": "Measured tile ledger and membership bridge",
+      "primary_key": "source_quadkey",
+      "format": "JSON records",
+      "fields": {
+        "source_quadkey": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "child.source_quadkey",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "adaptive_key": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "child.adaptive_key",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "units.quadkey"
+        },
+        "district_id": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "child.district_id",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "districts.shapeID"
+        },
+        "d_hotspot_id": {
+          "type": "string",
+          "nullable": true,
+          "units": "none",
+          "source": "child.d_hotspot_id",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "primary.hotspot_id"
+        },
+        "e_hotspot_id": {
+          "type": "string",
+          "nullable": true,
+          "units": "none",
+          "source": "child.e_hotspot_id",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "exploratory.hotspot_id"
+        },
+        "parent_aware_status": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "child.parent_aware_status",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": [
+            "Border",
+            "Core",
+            "Higher-performing qualifying child",
+            "Insufficient measurement evidence",
+            "Noise"
+          ],
+          "foreign_key": null
+        },
+        "parent_support": {
+          "type": "integer",
+          "nullable": true,
+          "units": "count",
+          "source": "child.parent_support",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tests": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "child.tests",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "devices": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "child.devices",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "population": {
+          "type": "number",
+          "nullable": true,
+          "units": "estimated residents",
+          "source": "child.population",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pakistan_area_km2": {
+          "type": "number",
+          "nullable": false,
+          "units": "km²",
+          "source": "child.pakistan_area_km2",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "population_valid_area_fraction": {
+          "type": "number",
+          "nullable": false,
+          "units": "fraction of footprint",
+          "source": "child.population_valid_area_fraction",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "avg_d_mbps": {
+          "type": "number",
+          "nullable": false,
+          "units": "Mbps",
+          "source": "child.avg_d_mbps",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "avg_u_mbps": {
+          "type": "number",
+          "nullable": false,
+          "units": "Mbps",
+          "source": "child.avg_u_mbps",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "avg_lat_ms": {
+          "type": "integer",
+          "nullable": false,
+          "units": "ms",
+          "source": "child.avg_lat_ms",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "centroid_lon": {
+          "type": "number",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "child.centroid_lon",
+          "transform": "copy",
+          "aggregation": "location indicator only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "centroid_lat": {
+          "type": "number",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "child.centroid_lat",
+          "transform": "copy",
+          "aggregation": "location indicator only",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "evidence": {
+      "purpose": "Eligible location evidence",
+      "primary_key": "quadkey",
+      "format": "JSON records",
+      "fields": {
+        "quadkey": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.quadkey",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "units.quadkey"
+        },
+        "ifa_anomaly_score": {
+          "type": "number",
+          "nullable": false,
+          "units": "model score",
+          "source": "eligible.ifa_anomaly_score",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "ifa_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "eligible.ifa_percentile",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "anomaly_flag": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.anomaly_flag",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "adverse_anomaly": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.adverse_anomaly",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "anomaly_type": {
+          "type": "string",
+          "nullable": true,
+          "units": "none",
+          "source": "eligible.anomaly_type",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": [
+            "Adverse",
+            "Favourable",
+            "Mixed"
+          ],
+          "foreign_key": null
+        },
+        "ifc_percentile": {
+          "type": "number",
+          "nullable": true,
+          "units": "0..100",
+          "source": "eligible.ifc_percentile",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "ifc_contextual_adverse": {
+          "type": "boolean",
+          "nullable": true,
+          "units": "none",
+          "source": "eligible.ifc_contextual_adverse",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "ifc_direction": {
+          "type": "string",
+          "nullable": true,
+          "units": "none",
+          "source": "eligible.ifc_direction",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": [
+            "Adverse",
+            "Ambiguous or context-dominated",
+            "Favourable",
+            "Mixed"
+          ],
+          "foreign_key": null
+        },
+        "eligible_neighbours_3km": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "eligible.eligible_neighbours_3km",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "nearest_d_child_km": {
+          "type": "number",
+          "nullable": false,
+          "units": "km",
+          "source": "eligible.nearest_d_child_km",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "nearest_d_measured_footprint_gap_km": {
+          "type": "number",
+          "nullable": false,
+          "units": "km",
+          "source": "eligible.nearest_d_measured_footprint_gap_km",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "d_member_child_fraction": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "eligible.d_member_child_fraction",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "e_member_child_fraction": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "eligible.e_member_child_fraction",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "maximum_d_ratio": {
+          "type": "number",
+          "nullable": true,
+          "units": "multiple",
+          "source": "eligible.maximum_d_ratio",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_isolated": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.tag_isolated",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_multi_metric": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.tag_multi_metric",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_single_extreme": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.tag_single_extreme",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_high_exposure": {
+          "type": "boolean",
+          "nullable": true,
+          "units": "none",
+          "source": "eligible.tag_high_exposure",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_concentrated": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.tag_concentrated",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_verify": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.tag_verify",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "any_extreme": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "eligible.any_extreme",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_download_adverse_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "eligible.tag_download_adverse_percentile",
+          "transform": "copy; reference 14662 eligible parents",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_upload_adverse_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "eligible.tag_upload_adverse_percentile",
+          "transform": "copy; reference 14662 eligible parents",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_latency_adverse_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "eligible.tag_latency_adverse_percentile",
+          "transform": "copy; reference 14662 eligible parents",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "severity_mean": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "eligible.severity_mean",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "severity_max": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "eligible.severity_max",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pareto_raw": {
+          "type": "boolean",
+          "nullable": true,
+          "units": "none",
+          "source": "eligible.pareto_raw",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pareto_mean": {
+          "type": "boolean",
+          "nullable": true,
+          "units": "none",
+          "source": "eligible.pareto_mean",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pareto_max": {
+          "type": "boolean",
+          "nullable": true,
+          "units": "none",
+          "source": "eligible.pareto_max",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "primary": {
+      "purpose": "D hotspot evidence",
+      "primary_key": "hotspot_id",
+      "format": "JSON records",
+      "fields": {
+        "hotspot_id": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.hotspot_id",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "centroid_lon": {
+          "type": "number",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "primary.centroid_lon",
+          "transform": "copy",
+          "aggregation": "location indicator only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "centroid_lat": {
+          "type": "number",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "primary.centroid_lat",
+          "transform": "copy",
+          "aggregation": "location indicator only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "distinct_parents": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "primary.distinct_parents",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "original_measured_tiles": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "primary.original_measured_tiles",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "population": {
+          "type": "number",
+          "nullable": false,
+          "units": "estimated residents",
+          "source": "primary.population",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "measured_area_km2": {
+          "type": "number",
+          "nullable": false,
+          "units": "km²",
+          "source": "primary.measured_area_km2",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "core_children": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "primary.core_children",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "parent_concentration_ratio": {
+          "type": "number",
+          "nullable": false,
+          "units": "multiple",
+          "source": "primary.parent_concentration_ratio",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "child_concentration_ratio": {
+          "type": "number",
+          "nullable": false,
+          "units": "multiple",
+          "source": "primary.child_concentration_ratio",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "median_parent_avg_d_mbps": {
+          "type": "number",
+          "nullable": false,
+          "units": "Mbps",
+          "source": "primary.median_parent_avg_d_mbps",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "median_parent_avg_u_mbps": {
+          "type": "number",
+          "nullable": false,
+          "units": "Mbps",
+          "source": "primary.median_parent_avg_u_mbps",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "median_parent_avg_lat_ms": {
+          "type": "number",
+          "nullable": false,
+          "units": "ms",
+          "source": "primary.median_parent_avg_lat_ms",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "adverse_parents": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "primary.adverse_parents",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "adverse_pct": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "primary.adverse_pct",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "median_anomaly_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "primary.median_anomaly_percentile",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "max_anomaly_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "primary.max_anomaly_percentile",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "distinct_parents_low": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "primary.distinct_parents_low",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "distinct_parents_moderate": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "primary.distinct_parents_moderate",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "distinct_parents_higher": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "primary.distinct_parents_higher",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "low_share": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "primary.low_share",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "support_warning_lt10": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.support_warning_lt10",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_adverse_concentration": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.tag_adverse_concentration",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pareto_concentration": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.pareto_concentration",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "hdbscan_overlap_children": {
+          "type": "number",
+          "nullable": false,
+          "units": "count",
+          "source": "primary.hdbscan_overlap_children",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_multi_metric": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.tag_multi_metric",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_single_extreme": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.tag_single_extreme",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_high_exposure": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.tag_high_exposure",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_concentrated": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.tag_concentrated",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_verify": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.tag_verify",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "any_extreme": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.any_extreme",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_download_adverse_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "primary.tag_download_adverse_percentile",
+          "transform": "copy; reference 213 D medians",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_upload_adverse_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "primary.tag_upload_adverse_percentile",
+          "transform": "copy; reference 213 D medians",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "tag_latency_adverse_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "primary.tag_latency_adverse_percentile",
+          "transform": "copy; reference 213 D medians",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "severity_mean": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "primary.severity_mean",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "severity_max": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "primary.severity_max",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pareto_raw": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.pareto_raw",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pareto_mean": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.pareto_mean",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "pareto_max": {
+          "type": "boolean",
+          "nullable": false,
+          "units": "none",
+          "source": "primary.pareto_max",
+          "transform": "copy",
+          "aggregation": "count distinct true IDs",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "exploratory": {
+      "purpose": "E hotspot evidence",
+      "primary_key": "hotspot_id",
+      "format": "JSON records",
+      "fields": {
+        "hotspot_id": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "exploratory.hotspot_id",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "centroid_lon": {
+          "type": "number",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "exploratory.centroid_lon",
+          "transform": "copy",
+          "aggregation": "location indicator only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "centroid_lat": {
+          "type": "number",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "exploratory.centroid_lat",
+          "transform": "copy",
+          "aggregation": "location indicator only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "distinct_adaptive_parents": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "exploratory.distinct_adaptive_parents",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "original_measured_tiles": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "exploratory.original_measured_tiles",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "population": {
+          "type": "number",
+          "nullable": false,
+          "units": "estimated residents",
+          "source": "exploratory.population",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "measured_area_km2": {
+          "type": "number",
+          "nullable": false,
+          "units": "km²",
+          "source": "exploratory.measured_area_km2",
+          "transform": "copy",
+          "aggregation": "distinct child sum",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "parent_concentration_ratio": {
+          "type": "number",
+          "nullable": false,
+          "units": "multiple",
+          "source": "exploratory.parent_concentration_ratio",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "child_concentration_ratio": {
+          "type": "number",
+          "nullable": false,
+          "units": "multiple",
+          "source": "exploratory.child_concentration_ratio",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "parent_median_avg_d_mbps": {
+          "type": "number",
+          "nullable": false,
+          "units": "Mbps",
+          "source": "exploratory.parent_median_avg_d_mbps",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "parent_median_avg_u_mbps": {
+          "type": "number",
+          "nullable": false,
+          "units": "Mbps",
+          "source": "exploratory.parent_median_avg_u_mbps",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "parent_median_avg_lat_ms": {
+          "type": "number",
+          "nullable": false,
+          "units": "ms",
+          "source": "exploratory.parent_median_avg_lat_ms",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "persistence": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "exploratory.persistence",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "mean_membership_probability": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "exploratory.mean_membership_probability",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "e_support": {
+      "purpose": "Distinct E parent strength",
+      "primary_key": "quadkey",
+      "format": "JSON records",
+      "fields": {
+        "quadkey": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "context.quadkey",
+          "transform": "copy where hotspot_id present",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "units.quadkey"
+        },
+        "hotspot_id": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "context.hotspot_id",
+          "transform": "copy where hotspot_id present",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "exploratory.hotspot_id"
+        },
+        "membership_probability": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "context.membership_probability",
+          "transform": "copy where hotspot_id present",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "e_anomaly": {
+      "purpose": "E adverse evidence from replay",
+      "primary_key": "hotspot_id",
+      "format": "JSON records",
+      "fields": {
+        "hotspot_id": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "replay.hotspot_id",
+          "transform": "copy where method = E exploratory",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "exploratory.hotspot_id"
+        },
+        "adverse_parents": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "replay.adverse_parents",
+          "transform": "copy where method = E exploratory",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "adverse_pct": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "replay.adverse_pct",
+          "transform": "copy where method = E exploratory",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "median_anomaly_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "replay.median_anomaly_percentile",
+          "transform": "copy where method = E exploratory",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "max_anomaly_percentile": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..100",
+          "source": "replay.max_anomaly_percentile",
+          "transform": "copy where method = E exploratory",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "d_stability": {
+      "purpose": "Best membership Jaccard per alternative",
+      "primary_key": "hotspot_id",
+      "format": "JSON records",
+      "fields": {
+        "hotspot_id": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "stability.hotspot_id",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "primary.hotspot_id"
+        },
+        "A": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.A",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "B": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.B",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "C": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.C",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "D 2.5 km / 5 parents": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.D 2.5 km / 5 parents",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "D 3.5 km / 5 parents": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.D 3.5 km / 5 parents",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "D 3 km / 3 parents": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.D 3 km / 3 parents",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "D 3 km / 7 parents": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.D 3 km / 7 parents",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "D 3 km / 10 parents": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.D 3 km / 10 parents",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "D Moderate+": {
+          "type": "number",
+          "nullable": false,
+          "units": "Jaccard 0..1",
+          "source": "stability.D Moderate+",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "cases": {
+      "purpose": "Audited leave-one-out cases only",
+      "primary_key": "quadkey",
+      "format": "JSON records",
+      "fields": {
+        "quadkey": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "cases.quadkey",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "units.quadkey"
+        },
+        "leave_one_out_below_reporting_score": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "cases.leave_one_out_below_reporting_score",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "districts": {
+      "purpose": "District boundaries",
+      "primary_key": "shapeID",
+      "format": "GeoJSON FeatureCollection",
+      "fields": {
+        "shapeID": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "district.shapeID",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "shapeName": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "district.shapeName",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "ADM1_ID": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "district.ADM1_ID",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "regions.shapeID"
+        },
+        "geometry": {
+          "type": "geometry",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "district.geometry",
+          "transform": "GeoJSON WGS84 longitude, latitude",
+          "aggregation": "detail only",
+          "allowed": [
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "foreign_key": null
+        }
+      }
+    },
+    "regions": {
+      "purpose": "Region boundaries",
+      "primary_key": "shapeID",
+      "format": "GeoJSON FeatureCollection",
+      "fields": {
+        "shapeID": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "region.shapeID",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "shapeName": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "region.shapeName",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "geometry": {
+          "type": "geometry",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "region.geometry",
+          "transform": "GeoJSON WGS84 longitude, latitude",
+          "aggregation": "detail only",
+          "allowed": [
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "foreign_key": null
+        }
+      }
+    },
+    "footprints": {
+      "purpose": "Exact clipped measured polygons by district",
+      "primary_key": "source_quadkey",
+      "format": "GeoJSON FeatureCollection",
+      "fields": {
+        "source_quadkey": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "child.source_quadkey",
+          "transform": "copy",
+          "aggregation": "detail only",
+          "allowed": null,
+          "foreign_key": "children.source_quadkey"
+        },
+        "pakistan_geometry": {
+          "type": "geometry",
+          "nullable": false,
+          "units": "WGS84 degrees",
+          "source": "child.pakistan_geometry",
+          "transform": "GeoJSON WGS84 longitude, latitude",
+          "aggregation": "detail only",
+          "allowed": [
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "foreign_key": null
+        }
+      }
+    },
+    "overview": {
+      "purpose": "Unfiltered KPIs per national, regional and district scope",
+      "primary_key": [
+        "scope",
+        "id"
+      ],
+      "format": "JSON records",
+      "fields": {
+        "scope": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "district.shapeID, region.shapeID",
+          "transform": "national, region or district",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": [
+            "national",
+            "region",
+            "district"
+          ],
+          "foreign_key": null
+        },
+        "id": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "district.shapeID, region.shapeID",
+          "transform": "PK for scope or PAK for country",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": "regions.shapeID or districts.shapeID by scope, PAK singleton"
+        },
+        "parents": {
+          "type": "integer",
+          "nullable": false,
+          "units": "locations",
+          "source": "parent.quadkey",
+          "transform": "distinct dominant-district units",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "eligible": {
+          "type": "integer",
+          "nullable": false,
+          "units": "locations",
+          "source": "parent.meets_modelling_threshold",
+          "transform": "count true parents",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "lower": {
+          "type": "integer",
+          "nullable": false,
+          "units": "locations",
+          "source": "parent.network_profile",
+          "transform": "count lower parents",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "higher": {
+          "type": "integer",
+          "nullable": false,
+          "units": "locations",
+          "source": "parent.network_profile",
+          "transform": "count higher parents",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "adverse": {
+          "type": "integer",
+          "nullable": false,
+          "units": "locations",
+          "source": "eligible.adverse_anomaly",
+          "transform": "count true parents",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "primary_count": {
+          "type": "integer",
+          "nullable": false,
+          "units": "D clusters",
+          "source": "child.d_hotspot_id",
+          "transform": "distinct intersecting IDs",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "measured_children": {
+          "type": "integer",
+          "nullable": false,
+          "units": "tiles",
+          "source": "child.source_quadkey",
+          "transform": "distinct assigned children",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "eligible_children": {
+          "type": "integer",
+          "nullable": false,
+          "units": "tiles",
+          "source": "child.adaptive_key",
+          "transform": "children joined to eligible parents",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "area": {
+          "type": "number",
+          "nullable": false,
+          "units": "km²",
+          "source": "child.pakistan_area_km2",
+          "transform": "sum assigned children",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "eligible_area": {
+          "type": "number",
+          "nullable": false,
+          "units": "km²",
+          "source": "child.pakistan_area_km2",
+          "transform": "sum eligible children",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "population": {
+          "type": "number",
+          "nullable": true,
+          "units": "residents",
+          "source": "child.population",
+          "transform": "sum known children, null if none",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "eligible_population": {
+          "type": "number",
+          "nullable": true,
+          "units": "residents",
+          "source": "child.population",
+          "transform": "sum known eligible children, null if none",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "missing_population": {
+          "type": "integer",
+          "nullable": false,
+          "units": "tiles",
+          "source": "child.population",
+          "transform": "count missing",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "boundary_area": {
+          "type": "number",
+          "nullable": false,
+          "units": "km²",
+          "source": "district.geometry",
+          "transform": "union matching districts in EPSG:6933",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "national_population": {
+          "type": "number",
+          "nullable": true,
+          "units": "residents",
+          "source": "D.national_population",
+          "transform": "only at national scope",
+          "aggregation": "fixed scope, recompute on filter",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "methodology": {
+      "purpose": "Long form methodology entries",
+      "primary_key": [
+        "section",
+        "entry"
+      ],
+      "format": "JSON records",
+      "fields": {
+        "quarter": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "config.quarter",
+          "transform": "copy",
+          "aggregation": "display only",
+          "allowed": [
+            "2025Q1"
+          ],
+          "foreign_key": null
+        },
+        "section": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "section names",
+          "transform": "normalize long form",
+          "aggregation": "group",
+          "allowed": [
+            "tag_definitions",
+            "models",
+            "validation",
+            "provenance",
+            "pareto",
+            "limitations",
+            "reliability"
+          ],
+          "foreign_key": null
+        },
+        "entry": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "section source identifier",
+          "transform": "tag column, model, check, file or rule ID",
+          "aggregation": "detail",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "description": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "see section_sources",
+          "transform": "plain text including thresholds, units and provenance",
+          "aggregation": "detail",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "D_sensitivity": {
+      "purpose": "Alternative configurations compared with D",
+      "primary_key": "experiment",
+      "format": "JSON records",
+      "fields": {
+        "experiment": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "D_sensitivity.experiment",
+          "transform": "copy",
+          "aggregation": "scenario only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "hotspots": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "D_sensitivity.hotspots",
+          "transform": "copy",
+          "aggregation": "scenario only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "child_membership_jaccard": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "D_sensitivity.child_membership_jaccard",
+          "transform": "copy",
+          "aggregation": "scenario only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "footprint_jaccard": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "D_sensitivity.footprint_jaccard",
+          "transform": "copy",
+          "aggregation": "scenario only",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    },
+    "E_sensitivity": {
+      "purpose": "Alternative configurations compared with E",
+      "primary_key": "experiment",
+      "format": "JSON records",
+      "fields": {
+        "experiment": {
+          "type": "string",
+          "nullable": false,
+          "units": "none",
+          "source": "E_sensitivity.experiment",
+          "transform": "copy",
+          "aggregation": "scenario only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "hotspots": {
+          "type": "integer",
+          "nullable": false,
+          "units": "count",
+          "source": "E_sensitivity.hotspots",
+          "transform": "copy",
+          "aggregation": "scenario only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "child_membership_jaccard": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "E_sensitivity.child_membership_jaccard",
+          "transform": "copy",
+          "aggregation": "scenario only",
+          "allowed": null,
+          "foreign_key": null
+        },
+        "footprint_jaccard": {
+          "type": "number",
+          "nullable": false,
+          "units": "0..1",
+          "source": "E_sensitivity.footprint_jaccard",
+          "transform": "copy",
+          "aggregation": "scenario only",
+          "allowed": null,
+          "foreign_key": null
+        }
+      }
+    }
+  },
+  "scope": "All IDs scoped to immutable 2025Q1 v1. GeoJSON geometry at feature.geometry, other fields at properties. Null allowed only where declared. allowed=null means unrestricted within stated type and units.",
+  "section_sources": {
+    "tag_definitions": {
+      "type": "string",
+      "nullable": false,
+      "units": "none",
+      "source": "config.parents, config.hotspots, config.thresholds, config.operators, config.*cutoff",
+      "transform": "one row per flag with operator and thresholds in definition",
+      "aggregation": "display only",
+      "allowed": null,
+      "foreign_key": null
+    },
+    "models": {
+      "type": "string",
+      "nullable": false,
+      "units": "none",
+      "source": "D, E, IF, profiles",
+      "transform": "one entry per method with fitted parameters and role",
+      "aggregation": "display only",
+      "allowed": null,
+      "foreign_key": null
+    },
+    "validation": {
+      "type": "string",
+      "nullable": false,
+      "units": "none",
+      "source": "audit.checks",
+      "transform": "one row per check, include status and detail",
+      "aggregation": "display only",
+      "allowed": null,
+      "foreign_key": null
+    },
+    "provenance": {
+      "type": "string",
+      "nullable": false,
+      "units": "none",
+      "source": "audit.protected_sha256",
+      "transform": "one row per input with version and attribution",
+      "aggregation": "display only",
+      "allowed": null,
+      "foreign_key": null
+    },
+    "pareto": {
+      "type": "string",
+      "nullable": false,
+      "units": "none",
+      "source": "frontiers.objectives",
+      "transform": "one row per objective set with directions",
+      "aggregation": "display only",
+      "allowed": null,
+      "foreign_key": null
+    },
+    "limitations": {
+      "type": "string",
+      "nullable": false,
+      "units": "none",
+      "source": "audit.statistics",
+      "transform": "document partial raster coverage, sampling bias, small support and overlapping estimates",
+      "aggregation": "display only",
+      "allowed": null,
+      "foreign_key": null
+    },
+    "reliability": {
+      "type": "string",
+      "nullable": false,
+      "units": "none",
+      "source": "src/spatial_aggregation.py",
+      "transform": "extract thresholds from aggregate_tiles and describe final Low+ selection",
+      "aggregation": "display only",
+      "allowed": null,
+      "foreign_key": null
+    }
+  }
+}
