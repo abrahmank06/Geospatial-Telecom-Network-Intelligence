@@ -24,7 +24,7 @@ function labels(source: string, minzoom: number, maxzoom: number) {
   }
 }
 
-export default function PakistanMap() {
+export default function PakistanMap({ scope, resetScope }: { scope: string; resetScope: () => void }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
   const reset = useRef<() => void>(() => {})
@@ -67,15 +67,18 @@ export default function PakistanMap() {
     setStatus('Loading boundaries…')
 
     async function start() {
-      const [regions, locations, names] = await Promise.all([boundaries('regions'), centroids(), districtNames()])
+      const [regions, all, names] = await Promise.all([boundaries('regions'), centroids(), districtNames()])
+      const locations = scope === 'PAK' ? all : all.filter(place => place.region === scope)
       if (disposed) return
       const bounds = new LngLatBounds()
-      for (const { geometry } of regions.features) {
+      for (const { geometry, properties } of regions.features) {
+        if (scope !== 'PAK' && properties.shapeID !== scope) continue
         const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
         for (const ring of rings) {
           for (const [lng, lat] of ring) bounds.extend([lng, lat])
         }
       }
+      if (bounds.isEmpty()) throw Error('Region boundary unavailable')
       const instance = new Map({
         container: element, attributionControl: false, renderWorldCopies: false, trackResize: false,
         fadeDuration: 0,
@@ -85,7 +88,8 @@ export default function PakistanMap() {
           sources: { regions: { type: 'geojson', data: regions } },
           layers: [
             { id: 'background', type: 'background', paint: { 'background-color': '#DFE4EB' } },
-            { id: 'land', source: 'regions', type: 'fill', paint: { 'fill-color': '#FAFBFD' } },
+            { id: 'land', source: 'regions', type: 'fill', paint: {
+              'fill-color': scope === 'PAK' ? '#FAFBFD' : ['case', ['==', ['get','shapeID'], scope], '#FAFBFD', '#eaeef4'] } },
             { id: 'outlines', source: 'regions', type: 'line', paint: { 'line-color': '#74849f', 'line-width': 1.2 } },
             labels('regions', 0, districtZoom),
           ],
@@ -163,7 +167,7 @@ export default function PakistanMap() {
       map.current?.remove()
       map.current = null
     }
-  }, [attempt])
+  }, [attempt, scope])
 
   return <>
     <div className="profile-controls" role="group" aria-label="Visible locations">
@@ -181,7 +185,7 @@ export default function PakistanMap() {
     {!status && <div className="map-tools" role="group" aria-label="Map controls">
       <button aria-label="Zoom in" title="Zoom in" onClick={() => map.current?.zoomIn({}, { controlZoom: true })}><Plus size={19} /></button>
       <button aria-label="Zoom out" title="Zoom out" onClick={() => map.current?.zoomOut({}, { controlZoom: true })}><Minus size={19} /></button>
-      <button aria-label="Reset to Pakistan" title="Reset to Pakistan" onClick={() => { select(undefined); reset.current() }}><Maximize size={17} /></button>
+      <button aria-label="Reset to Pakistan" title="Reset to Pakistan" onClick={() => { select(undefined); if (scope === 'PAK') reset.current(); else resetScope() }}><Maximize size={17} /></button>
     </div>}
     {error ? <p className="map-message" role="alert">{error}
       <button onClick={() => setAttempt(n => n + 1)}>Try again</button></p>

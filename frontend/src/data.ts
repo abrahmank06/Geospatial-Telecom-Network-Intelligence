@@ -8,6 +8,8 @@ type Asset = { path: string; count: number }
 type Manifest = { assets: Record<string, Asset>; period: string; chunk_index: string }
 export const levels = ['Very low', 'Low', 'Moderate', 'Higher'] as const
 export type Overview = { scope: string; id: string; name: string; eligible: number; lower: number; primary_count: number
+  adverse: number; population: number | null; eligible_population: number | null; national_population: number | null
+  area: number; eligible_area: number; boundary_area: number; missing_population: number
   parents: number; higher: number; reliability: Partial<Record<typeof levels[number], number>> }
 type Chunk = Asset & { district_id: string; bbox: number[] }
 type Geometry = FeatureCollection<Polygon | MultiPolygon, { source_quadkey: string }>
@@ -83,17 +85,21 @@ function validDistribution(row: Row) {
 
 function overviewRows() {
   return rows<Overview>('overview', row => typeof row.id === 'string' && typeof row.scope === 'string' && typeof row.name === 'string'
-    && count(row.eligible) && count(row.primary_count) && validDistribution(row))
+    && count(row.eligible) && count(row.primary_count) && validDistribution(row)
+    && count(row.adverse) && row.adverse <= row.eligible && count(row.missing_population)
+    && [row.area, row.eligible_area, row.boundary_area].every(Number.isFinite)
+    && [row.population, row.eligible_population, row.national_population].every(n => n === null || Number.isFinite(n)))
 }
 
-export async function nationalOverview() {
+export async function overview() {
   const all = await overviewRows()
   const national = all.filter(row => row.scope === 'national' && row.id === 'PAK')
   if (national.length !== 1) {
     cache.delete((await manifest()).assets.overview.path)
     throw Error('National summary unavailable')
   }
-  return national[0]
+  const regions = all.filter(row => row.scope === 'region').sort((a,b) => a.name.localeCompare(b.name))
+  return [national[0], ...regions]
 }
 
 export function records<K extends keyof Tables>(name: K) {
@@ -113,19 +119,19 @@ export async function centroids() {
       throw Error('Map data unavailable')
     const columns = data.columns
     const keys = ['quadkey', 'district_id', 'centroid_lon', 'centroid_lat', 'meets_modelling_threshold',
-      'network_profile', 'avg_d_mbps', 'avg_u_mbps', 'avg_lat_ms', 'observation_reliability']
+      'network_profile', 'avg_d_mbps', 'avg_u_mbps', 'avg_lat_ms', 'observation_reliability', 'region_id']
     const positions = keys.map(k => columns.indexOf(k))
     const seen = new Set<string>()
     return data.rows.map(row => {
       if (!Array.isArray(row) || row.length !== columns.length) throw Error('Invalid location')
-      const [id, district, lng, lat, eligible, profile, down, up, latency, reliability] = positions.map(i => row[i])
+      const [id, district, lng, lat, eligible, profile, down, up, latency, reliability, region] = positions.map(i => row[i])
       const lower = profile === 'Lower Network Performance'
       if (typeof id !== 'string' || seen.has(id) || typeof district !== 'string' || typeof reliability !== 'string'
-          || ![lng, lat, down, up, latency].every(Number.isFinite) || typeof eligible !== 'boolean'
+          || typeof region !== 'string' || ![lng, lat, down, up, latency].every(Number.isFinite) || typeof eligible !== 'boolean'
           || (eligible ? !lower && profile !== 'Higher Network Performance' : profile !== null))
         throw Error('Invalid map location')
       seen.add(id)
-      return { id: String(id), district: String(district), lng: Number(lng), lat: Number(lat),
+      return { id: String(id), district: String(district), region, lng: Number(lng), lat: Number(lat),
         down: Number(down), up: Number(up), latency: Number(latency), reliability: String(reliability),
         profile: !eligible ? 'insufficient' as const : lower ? 'lower' as const : 'higher' as const }
     })

@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Activity, BookOpen, CalendarDays, ChevronRight, Grid2X2, LayoutDashboard,
   MapPinned, Menu, PanelLeftClose, PanelLeftOpen, RadioTower, ScanSearch, TrendingDown, X } from 'lucide-react'
-import { nationalOverview, type Overview } from './data'
-import { NationalDistribution } from './Distribution'
+import { overview, type Overview } from './data'
+import { OverviewDistribution } from './Distribution'
+import { Coverage, Comparison, lowerShare } from './OverviewDetails'
 import { ErrorState, Loading, Notice, PageHeader, Section, Statistic } from './ui'
 import '@fontsource-variable/geist'
 import '@fontsource/ibm-plex-mono/latin-500.css'
@@ -21,31 +22,58 @@ const pages = [
 
 const PakistanMap = lazy(() => import('./PakistanMap'))
 
-function Preview() {
-  const [data, setData] = useState<Overview>()
+function OverviewPage() {
+  const [rows, setRows] = useState<Overview[]>()
+  const [scope, setScope] = useState('PAK')
+  const picker = useRef<HTMLSelectElement>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let active = true
-    nationalOverview().then(row => { if (active) setData(row) })
+    overview().then(rows => { if (active) setRows(rows) })
       .catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [attempt])
   if (failed) return <ErrorState retry={() => { setFailed(false); setAttempt(n => n + 1) }} />
-  if (!data) return <Loading />
-  const share = data.eligible ? (100 * data.lower / data.eligible).toFixed(1) + '%' : 'Unavailable'
+  if (!rows) return <Loading />
+  const data = rows.find(r => r.id === scope)!
+  function choose(id: string) {
+    setScope(id)
+    picker.current?.focus({ preventScroll: true })
+    picker.current?.scrollIntoView({ block: 'start' })
+  }
   return <>
-    <dl className="stats">
+    <div className="scope-picker">
+      <label htmlFor="geography">Geography</label>
+      <select id="geography" ref={picker} value={scope} onChange={e => setScope(e.target.value)}>
+        {rows.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+      </select>
+      {scope !== 'PAK' && <button onClick={() => choose('PAK')}>View all Pakistan</button>}
+    </div>
+    <dl className="stats" aria-label={data.name} aria-live="polite">
       <Statistic label="Analysed locations" value={data.eligible.toLocaleString('en-US')} icon={Grid2X2} />
-      <Statistic label="Lower performance" value={share} icon={TrendingDown} />
+      <Statistic label="Lower performance" value={lowerShare(data)} icon={TrendingDown} />
       <Statistic label="Primary hotspots" value={String(data.primary_count)} icon={RadioTower} />
+      <Statistic label="Adverse anomalies" value={String(data.adverse)} icon={Activity} />
     </dl>
-    <Section title="Network performance">
-      <Suspense fallback={<p role="status">Loading map…</p>}><PakistanMap /></Suspense>
+    <Section title={'Network performance · ' + data.name}>
+      <Suspense fallback={<p role="status">Loading map…</p>}><PakistanMap key={scope} scope={scope} resetScope={() => choose('PAK')} /></Suspense>
     </Section>
-    <Notice>Testing varies by area. Lower performance is relative to other analysed locations.
+    <Notice>Map controls change the display only. Performance profiles compare locations across Pakistan.
       Areas without measurements have unknown performance.</Notice>
-    <NationalDistribution data={data} />
+    <div className="overview-charts">
+      <Coverage data={data} />
+      <OverviewDistribution data={data} />
+    </div>
+    <Comparison regions={rows.slice(1)} selected={scope} choose={choose} />
+    <details className="interpretation"><summary>Understanding these results</summary>
+      <p>Testing varies by area. Of {data.parents.toLocaleString('en-US')} measured locations in {data.name},
+        {' '}{(data.parents - data.eligible).toLocaleString('en-US')} had too few measurements for analysis.
+        The lower performance percentage uses only analysed locations.</p>
+      <p>Each location belongs to the region of its dominant district. Coverage uses the individual measured tiles assigned to the region.
+        {' '}These figures describe where tests took place. They cannot tell us where mobile service is available.</p>
+      <NavLink to="/methodology">Methodology</NavLink>
+    </details>
   </>
 }
 
@@ -102,7 +130,7 @@ function AppShell() {
         <Routes>
           {pages.map(page => <Route key={page.path} path={page.path} element={<>
             <PageHeader title={page.title}>{page.description}</PageHeader>
-            {page.path === '/' && <Preview />}
+            {page.path === '/' && <OverviewPage />}
           </>} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

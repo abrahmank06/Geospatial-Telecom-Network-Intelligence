@@ -50,10 +50,11 @@ export function addFootprints(map: MapView, places: Map<string, Place>, palette:
       ])
       if (version !== current) return
       if (children.length && !lookup) lookup = new Map(children.map(c => [c.source_quadkey, c.adaptive_key]))
-      const features = collections.flatMap(collection => collection.features.map(feature => {
+      const features = collections.flatMap(collection => collection.features.flatMap(feature => {
         const key = lookup?.get(feature.properties.source_quadkey)
-        const place = key && places.get(key)
-        if (!place) throw Error('Missing footprint parent')
+        if (!key) throw Error('Missing footprint parent')
+        const place = places.get(key)
+        if (!place) return [] // Intersecting chunks can include neighbouring regions.
         return { ...feature, properties: { ...feature.properties, key: place.id, profile: place.profile,
           color: palette[place.profile].color } }
       }))

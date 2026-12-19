@@ -19,7 +19,7 @@ const row = data.find(item => item.id === 'PAK')
 async function verify() {
   await page.waitForSelector('dd')
   assert.deepEqual(await page.locator('dd').allTextContents(), [
-    row.eligible.toLocaleString('en-US'), (100 * row.lower / row.eligible).toFixed(1) + '%', String(row.primary_count),
+    row.eligible.toLocaleString('en-US'), (100 * row.lower / row.eligible).toFixed(1) + '%', String(row.primary_count), String(row.adverse),
   ])
   await page.getByLabel('Zoom in', { exact: true }).waitFor()
   assert.deepEqual(requests.splice(0).sort(), ['centroids.json', 'manifest.json', 'overview.json', 'regions.geojson'])
@@ -169,6 +169,33 @@ async function checkMap() {
   await grey.uncheck()
   await panel.waitFor({ state: 'hidden' })
   console.log('Insufficient measurements and filtered selection passed')
+  const picker = page.getByLabel('Geography')
+  const regions = data.filter(r => r.scope === 'region')
+  await page.locator('.comparison thead button').nth(1).click()
+  assert.equal(await page.locator('.comparison tbody button').first().innerText(), 'Punjab')
+  await page.getByRole('button', {name:'Punjab', exact:true}).click()
+  for (const region of regions) {
+    if (region.name !== 'Punjab') await picker.selectOption(region.id)
+    await page.getByLabel('Zoom in', { exact: true }).waitFor()
+    await settled()
+    assert.equal(await picker.inputValue(), region.id)
+    assert.deepEqual(await totals(), [region.eligible, region.lower], region.name)
+    const expected = [region.eligible.toLocaleString('en-US'), (100 * region.lower / region.eligible).toFixed(1) + '%',
+      String(region.primary_count), String(region.adverse)]
+    assert.deepEqual(await page.locator('.stats dd').allTextContents(), expected)
+    assert.equal(await page.locator('.coverage progress').count(), 2)
+    assert((await page.locator('.distribution').innerText()).includes(region.name))
+    await page.evaluate(() => window.testMap.panBy([30, 20], { duration: 0 }).getZoom())
+    await settled()
+    assert.deepEqual(await page.locator('.stats dd').allTextContents(), expected)
+  }
+  await page.getByLabel('Reset to Pakistan').click()
+  await page.getByLabel('Zoom in', { exact: true }).waitFor()
+  await settled()
+  assert.equal(await picker.inputValue(), 'PAK')
+  assert.equal(await page.locator('.coverage progress').count(), 4)
+  assert.deepEqual(await totals(), [row.eligible, row.lower])
+  console.log('All seven regional maps, KPIs, coverage, comparison, panning and national reset passed')
   console.log('National totals, visibility, expansion and individual markers passed')
 }
 let server

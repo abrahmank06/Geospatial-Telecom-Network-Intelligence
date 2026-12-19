@@ -45,19 +45,19 @@ export function Distribution({ title, rows, total, scope, note }: {
   </ChartContainer>
 }
 
-export function NationalDistribution({ data }: { data: Overview }) {
+export function OverviewDistribution({ data }: { data: Overview }) {
   const [profiles, setProfiles] = useState(false)
   return <div className="national-chart">
-    <label><span className="sr-only">National breakdown</span>
+    <label><span className="sr-only">Location breakdown</span>
       <select value={profiles ? 'profile' : 'reliability'} onChange={e => setProfiles(e.target.value === 'profile')}>
         <option value="reliability">Measurement reliability</option>
         <option value="profile">Performance profile</option>
       </select>
     </label>
-    {profiles ? <Distribution title="National breakdown" total={data.eligible} scope="analysed locations"
+    {profiles ? <Distribution title="Location breakdown" total={data.eligible} scope={'analysed locations in ' + data.name}
       rows={[{ label: 'Lower', count: data.lower, color: '#bd5b43' }, { label: 'Higher', count: data.higher, color: '#328579' }]}
       note="Only locations with Low or better reliability have a performance profile." />
-    : <Distribution title="National breakdown" total={data.parents} scope="measured locations"
+    : <Distribution title="Location breakdown" total={data.parents} scope={'measured locations in ' + data.name}
       rows={levels.map(label => ({ label, count: data.reliability[label] ?? 0,
         color: label === 'Very low' ? '#8995a8' : undefined }))}
       note="Locations with Very low reliability have measurements but too little evidence for a performance profile." />}
