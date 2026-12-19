@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react'
 import { records, type Hotspot } from './data'
 import { members, support, type Catalogue } from './hotspotMap'
 import { Notice, warnings } from './ui'
+import { reasons } from './reasons'
 
 export const number = (v:number) => Math.round(v).toLocaleString('en-US')
 export const residents = (v:number|null) => v === null ? 'Unavailable' : number(v)
 const pct = (v:number) => (100*v).toFixed(1)+'%'
 const tags = {
-  tag_multi_metric:'Multi-metric underperformance', tag_single_extreme:'Single-metric extreme',
-  tag_high_exposure:'High population exposure', tag_concentrated:'Spatially concentrated underperformance',
-  tag_adverse_concentration:'Adverse anomaly concentration', tag_verify:'Measurement verification required',
+  ...reasons, tag_adverse_concentration:'A high share of locations showed unusually poor performance',
 }
 
 export function useLoad<T>(load: () => Promise<T>) {
@@ -69,10 +68,10 @@ export function HotspotDetail({ h, membership, close }: {
     <h4>Measured footprint</h4>
     <p>{residents(h.population)} estimated residents · {h.measured_area_km2.toFixed(2)} km²</p>
     {!!missing && <p>{missing === 1 ? 'One tile lacks a population estimate.' : missing+' tiles lack population estimates.'}</p>}
-    <h4>Adverse anomalies</h4>
+    <h4>Unusually poor performance</h4>
     <p>{h.adverse_parents} of {support(h)} locations ({h.adverse_pct.toFixed(1)}%)</p>
-    {primary && <><h4>Investigation tags</h4>
-      {labels.length ? <ul>{labels.map(([key,name])=><li key={key}>{name}</li>)}</ul> : <p>No confirmed tags</p>}</>}
+    {primary && <><h4>Reasons to take a closer look</h4>
+      {labels.length ? <ul>{labels.map(([key,name])=><li key={key}>{name}</li>)}</ul> : <p>No reasons flagged.</p>}</>}
     <details onToggle={e=>expand(e.currentTarget.open)}><summary>Technical evidence</summary>
       <p>Concentration ratios · locations {Number(h.parent_concentration_ratio).toFixed(2)} · tiles {Number(h.child_concentration_ratio).toFixed(2)}</p>
       <p>Anomaly percentile · median {h.median_anomaly_percentile.toFixed(1)} · maximum {h.max_anomaly_percentile.toFixed(1)}</p>

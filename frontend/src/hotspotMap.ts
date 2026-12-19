@@ -49,7 +49,7 @@ export function addHotspots(map: MapView, view: HotspotView) {
     const p = event.features?.[0]?.properties
     if (!p) return
     map.getCanvas().style.cursor='pointer'
-    popup.setLngLat(event.lngLat).setText(p.id+' · '+p.n+' locations'+(p.limited?' · Limited support':'')).addTo(map)
+    popup.setLngLat(event.lngLat).setText(p.id+' · '+p.n+' locations'+(p.limited?' · Small sample':'')).addTo(map)
   })
   map.on('mouseleave','analysed',clear)
   map.on('movestart',clear)

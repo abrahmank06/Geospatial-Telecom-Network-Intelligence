@@ -18,6 +18,9 @@ const data = JSON.parse(await readFile('../dashboard_export/2025Q1-v1/overview.j
 const row = data.find(item => item.id === 'PAK')
 async function verify() {
   await page.waitForSelector('dd')
+  assert.equal(await page.getByText('Key insights').count(),0)
+  assert.equal(await page.locator('.regional-bars button').count(),8)
+  assert.deepEqual(await page.locator('.regional-bars [aria-pressed=true] strong').allTextContents(),['44.7%','55.3%'])
   assert.deepEqual(await page.locator('dd').allTextContents(), [
     row.eligible.toLocaleString('en-US'), (100 * row.lower / row.eligible).toFixed(1) + '%', String(row.primary_count), String(row.adverse),
   ])
@@ -40,13 +43,20 @@ async function checkChart(file) {
   const chart = page.locator('.national-chart')
   const picker = chart.getByRole('combobox')
   const check = async (values, total) => {
-    await chart.locator('svg path').first().waitFor()
+    await chart.locator('.donut svg').waitFor()
+    assert.equal(await chart.locator('.donut strong').innerText(), total.toLocaleString('en-US'))
+    const slices = await chart.locator('.donut circle').evaluateAll(circles=>circles.map(c=>[
+      parseFloat(c.getAttribute('stroke-dasharray')), Number(c.getAttribute('stroke-dashoffset'))]))
+    let offset = 0
+    for (const n of Object.values(values).filter(Boolean)) {
+      const [length,start] = slices.shift()
+      assert(Math.abs(length - 100*n/total)<1e-6 && Math.abs(start+offset)<1e-6)
+      offset += length
+    }
+    assert.equal(slices.length,0)
     assert.deepEqual(await chart.locator('li').allTextContents(), Object.entries(values).map(([key, count]) =>
       key + count.toLocaleString('en-US') + (100 * count / total).toFixed(1) + '%'))
-    await page.waitForFunction(() => {
-      const host = document.querySelector('.bar-plot')
-      return host.clientWidth > 0 && Math.abs(host.querySelector('svg').clientWidth - host.clientWidth) < 2
-    })
+    assert(await chart.evaluate(node=>node.scrollWidth<=node.clientWidth))
   }
   const { Low, Moderate, Higher } = row.reliability
   await check({ 'Very low': row.reliability['Very low'], Low, Moderate, Higher }, row.parents)
@@ -54,6 +64,7 @@ async function checkChart(file) {
   await picker.focus()
   await page.keyboard.press('ArrowDown')
   await check({ Lower: row.lower, Higher: row.higher }, row.eligible)
+  await chart.screenshot({ path: 'screenshots/' + file + '-profile.png' })
   await picker.selectOption('reliability')
   await page.evaluate(() => window.scrollTo(0, 0))
   console.log(file, 'counts, percentages and keyboard selection passed')
@@ -118,10 +129,10 @@ async function checkMap() {
     }
   }
   await page.mouse.move(...await marker())
-  await page.locator('.performance-tip').getByText(/Measurement reliability/).waitFor()
+  await page.locator('.performance-tip').getByText(/Measurement confidence/).waitFor()
   await page.mouse.click(...await marker())
   const panel = page.locator('.location-panel')
-  await panel.getByText('Investigation tags').waitFor()
+  await panel.getByText('Reasons to take a closer look').waitFor()
   await page.locator('.map-inspection').screenshot({ path: 'screenshots/inspection.png' })
   await panel.getByText('Show measured footprint').click()
   await page.getByText(/Select a measured tile/).waitFor()
@@ -144,7 +155,7 @@ async function checkMap() {
     return { x: points.reduce((s,p) => s+p.x,0)/points.length, y: points.reduce((s,p) => s+p.y,0)/points.length }
   }, key)
   await page.locator('.maplibregl-canvas').click({ position: tile })
-  await panel.getByText('Investigation tags').waitFor()
+  await panel.getByText('Reasons to take a closer look').waitFor()
   await settled()
   assert(await panel.evaluate(node => {
     const map = document.querySelector('.map-space').getBoundingClientRect()
@@ -165,7 +176,7 @@ async function checkMap() {
   await settled()
   await page.locator('.maplibregl-canvas').click()
   await panel.getByText(/Too few measurements/).waitFor()
-  assert.equal(await panel.getByText('Investigation tags').count(), 0)
+  assert.equal(await panel.getByText('Reasons to take a closer look').count(), 0)
   await grey.uncheck()
   await panel.waitFor({ state: 'hidden' })
   console.log('Insufficient measurements and filtered selection passed')
@@ -173,12 +184,15 @@ async function checkMap() {
   const regions = data.filter(r => r.scope === 'region')
   await page.locator('.comparison thead button').nth(1).click()
   assert.equal(await page.locator('.comparison tbody button').first().innerText(), 'Punjab')
-  await page.getByRole('button', {name:'Punjab', exact:true}).click()
+  await page.getByRole('button', {name:/^Explore Punjab,/}).click()
   for (const region of regions) {
     if (region.name !== 'Punjab') await picker.selectOption(region.id)
     await page.getByLabel('Zoom in', { exact: true }).waitFor()
     await settled()
     assert.equal(await picker.inputValue(), region.id)
+    const selected=page.locator('.regional-bars [aria-pressed=true]')
+    assert((await selected.innerText()).includes(region.name))
+    assert.deepEqual(await selected.locator('strong').allTextContents(),[region.lower,region.higher].map(n=>(100*n/region.eligible).toFixed(1)+'%'))
     assert.deepEqual(await totals(), [region.eligible, region.lower], region.name)
     const expected = [region.eligible.toLocaleString('en-US'), (100 * region.lower / region.eligible).toFixed(1) + '%',
       String(region.primary_count), String(region.adverse)]
@@ -229,9 +243,18 @@ async function explorerChecks() {
   assert.equal(members.length,largest.point_count)
   assert.deepEqual(['down','up','latency'].map(k=>largest[k+'Value'].toFixed(2)),expected(members).slice(0,3))
   assert.deepEqual(await page.locator('.layer-switch button').allTextContents(), ['Download','Upload','Latency','Profile'])
+  const tabs=page.getByRole('group',{name:'Distribution metric'})
+  assert.deepEqual(await tabs.locator('button').allTextContents(),['Download','Upload','Latency'])
+  await layer('Profile')
+  for(const [i,name] of [[1,'Upload'],[2,'Latency'],[0,'Download']]) {
+    await tabs.getByRole('button',{name}).click()
+    assert.equal(await page.locator('.histogram strong').innerText(),expected(eligible)[i]+(i===2?' ms':' Mbps'))
+    assert.equal(await page.locator('.layer-switch [aria-pressed=true]').innerText(),name)
+  }
   for (const name of ['Upload','Latency','Profile','Download']) {
     await layer(name)
     if (name==='Upload'||name==='Latency') {
+      assert.equal(await tabs.locator('[aria-pressed=true]').innerText(),name)
       const text = await page.locator('.metric-bands').innerText()
       for (const label of expectedBands(name==='Upload'?8:9)) assert(text.includes(label))
     }
@@ -250,6 +273,7 @@ async function explorerChecks() {
   await filters.nth(1).selectOption(empty.id)
   await page.getByText(/No matching locations/).waitFor()
   await check([])
+  assert.equal(await page.locator('.range-chart').count(),0)
   await page.getByText('Reset filters').click()
   await ready()
   const punjab = data.find(r=>r.name==='Punjab')
@@ -261,6 +285,9 @@ async function explorerChecks() {
   await ready()
   const local = eligible.filter(r=>r[3]===lahore.id)
   await check(local)
+  const comparison = await page.locator('.range-item').allInnerTexts()
+  assert.equal(comparison.length,3)
+  comparison.forEach((text,i)=>assert(text.includes(expected(local)[i])&&text.includes('Pakistan median · '+expected(eligible)[i])))
   assert.equal(await page.locator('.metric-bands').innerText(),bands)
   const counts = await page.locator('.histogram li').allTextContents()
   assert.equal(counts.reduce((n,s)=>n+Number(s.split(' · ')[1].split(' ')[0].replaceAll(',','')),0),local.length)
@@ -296,6 +323,7 @@ async function hotspotChecks() {
     await page.getByText('Blue tiles show the measured footprint of '+id,{exact:false}).waitFor()
   }
   await inspect('D-002')
+  assert.equal(await page.locator('.hotspot-charts figure').last().locator('li').first().textContent(),'Flagged685.7%')
   await detail.getByText('6 of 7 locations (85.7%)').waitFor()
   await detail.getByText(/Fewer than ten/).waitFor()
   assert(!requests.includes('d_stability.json'))
@@ -360,7 +388,7 @@ try {
   assert.equal(requests.filter(name => name.endsWith('.geojson')).length, 1)
   await page.getByRole('link',{name:'Network Explorer'}).click()
   await explorerChecks()
-  await page.getByRole('link',{name:'Hotspots'}).click()
+  await page.getByRole('link',{name:'Performance Hotspots'}).click()
   await page.locator('.hotspots').getByLabel('Zoom in',{exact:true}).waitFor()
   await page.locator('.map-space').scrollIntoViewIfNeeded()
   const primary=JSON.parse(await readFile('../dashboard_export/2025Q1-v1/primary.json','utf8'))
@@ -372,16 +400,19 @@ try {
     const ids=await page.evaluate(()=>window.testMap.queryRenderedFeatures({layers:['analysed']}).map(f=>f.properties.id))
     assert.deepEqual([...new Set(ids)].sort(),expected.map(h=>h.hotspot_id).sort())
   }
-  const exclude=page.getByLabel('Exclude limited support')
+  const exclude=page.getByLabel('Hide hotspots with fewer than 10 locations')
   await markers(primary)
   const beforeFilter=await page.evaluate(()=>window.testMap.getZoom())
   await exclude.check()
   await markers(primary.filter(h=>h.distinct_parents>=10))
   await page.getByText('85 of 213 hotspots on map').waitFor()
+  const hotspotBars=page.locator('.hotspot-charts figure').last().locator('li')
+  assert.deepEqual(await hotspotBars.allTextContents(),['At least one3743.5%','None4856.5%'])
   assert.equal(await page.evaluate(()=>window.testMap.getZoom()),beforeFilter)
   assert.equal(await page.locator('.hotspots tbody tr').count(),213)
   assert.equal(await page.locator('.hotspots dd').first().innerText(),'213')
   await exclude.uncheck()
+  assert.deepEqual(await hotspotBars.allTextContents(),['At least one7736.2%','None13663.8%'])
   await markers(primary)
   const h=primary.find(r=>r.hotspot_id==='D-002')
   await page.evaluate(h=>window.testMap.jumpTo({center:[h.centroid_lon,h.centroid_lat],zoom:11}).getZoom(),h)
@@ -422,7 +453,7 @@ try {
     await page.getByRole('link', { name: title, exact: true }).click()
     await page.getByRole('heading', { name: title, exact: true }).waitFor()
     if (title === 'Overview') await verify()
-    else if (title === 'Hotspots') {
+    else if (title === 'Performance Hotspots') {
       await page.getByLabel('Zoom in',{exact:true}).waitFor()
       requests.length=0
     }
@@ -430,7 +461,7 @@ try {
     await page.reload()
     await page.getByRole('heading', { name: title, exact: true }).waitFor()
     if (title === 'Overview') await verify()
-    else if (title === 'Hotspots') await hotspotChecks()
+    else if (title === 'Performance Hotspots') await hotspotChecks()
     else if (title === 'Network Explorer') {
       await page.getByLabel('Fit selected geography').waitFor()
       assert.deepEqual(requests.splice(0).sort(), ['centroids.json','manifest.json','overview.json','regions.geojson'])
@@ -451,8 +482,8 @@ try {
   await page.keyboard.press('Escape')
   assert(await toggle.evaluate(node => node === document.activeElement))
   await toggle.click()
-  await page.getByRole('link', { name: 'Hotspots' }).click()
-  await page.getByRole('heading', { name: 'Hotspots' }).waitFor()
+  await page.getByRole('link', { name: 'Performance Hotspots' }).click()
+  await page.getByRole('heading', { name: 'Performance Hotspots' }).waitFor()
   await page.route('**/overview.json', route => route.fulfill({ json: data.map(item =>
     item.id === 'PAK' ? { ...item, eligible: null } : item) }), { times: 1 })
   await page.goto('about:blank')

@@ -3,11 +3,10 @@ import { X } from 'lucide-react'
 import { records } from './data'
 import { profiles, type Selection } from './performance'
 import { Details, warnings } from './ui'
+import { reasons } from './reasons'
 
 const tags = {
-  tag_multi_metric: 'Multi-metric underperformance', tag_single_extreme: 'Single-metric extreme',
-  tag_high_exposure: 'High population exposure', tag_concentrated: 'Spatially concentrated underperformance',
-  tag_isolated: 'Isolated adverse anomaly', tag_verify: 'Measurement verification required',
+  ...reasons, tag_isolated: 'Unusually poor performance outside a hotspot',
 }
 async function inspect({ row }: Selection) {
   const eligible = row.profile !== 'insufficient'
@@ -44,7 +43,7 @@ export default function LocationPanel({ item, close, zoom }: {
     <dl>{[['Download', row.down, 'Mbps'], ['Upload', row.up, 'Mbps'], ['Latency', row.latency, 'ms']].map(
       ([name, value, suffix]) => <div key={name}><dt>{name}</dt><dd>{Number(value).toFixed(1)} {suffix}</dd></div>)}</dl>
     {zoom && <button className="show-area" onClick={zoom}>Show measured footprint</button>}
-    <h4>Measurement reliability · {row.reliability}</h4>
+    <h4>Measurement confidence · {row.reliability}</h4>
     {failed ? <p role="alert">Details unavailable. <button onClick={() => retry(n => n + 1)}>Retry</button></p>
       : !unit ? <p role="status">Loading details…</p> : <>
       <p>{unit.tests.toLocaleString()} tests · {unit.devices_lower_bound === unit.devices_upper_bound
@@ -55,18 +54,21 @@ export default function LocationPanel({ item, close, zoom }: {
       {unit.population !== null && unit.population_valid_area_fraction !== null && unit.population_valid_area_fraction < 0.999999 &&
         <p>Population data covers {percent(unit.population_valid_area_fraction)} of this area.</p>}
       {result ? <>
-        <h4>Investigation tags</h4>
-        {labels.length ? <ul>{labels.map(([k, name]) => <li key={k}>{name}</li>)}</ul> : <p>No confirmed tags</p>}
-        {result.tag_high_exposure === null && <p>Population exposure unknown.</p>}
+        <h4>Reasons to take a closer look</h4>
+        {labels.length ? <ul>{labels.map(([k, name]) => <li key={k}>{name}</li>)}</ul> : <p>No reasons flagged.</p>}
+        {result.tag_high_exposure === null && <p>Resident estimate unavailable.</p>}
         {result.child_removal_warning === true && <p>{warnings.removal}</p>}
         <h4>Hotspot membership</h4>
         <p>Share of measured tiles in hotspots</p>
         <p>Primary · {percent(result.d_member_child_fraction)}<br />Exploratory · {percent(result.e_member_child_fraction)}</p>
         <h4>Unusual performance</h4>
-        <p>{result.anomaly_flag ? result.anomaly_type + ' anomaly' : 'No overall anomaly flagged'}</p>
+        <p>{!result.anomaly_flag ? 'No unusual pattern flagged nationally.' :
+          result.anomaly_type === 'Adverse' ? 'Unusually poor performance nationally.' :
+          result.anomaly_type === 'Favourable' ? 'Unusually strong performance nationally.' :
+          'An unusual mix of stronger and weaker results nationally.'}</p>
         <p>{result.ifc_percentile === null ? 'Local comparison unavailable' :
-          result.ifc_contextual_adverse === true ? 'Adverse local anomaly' : 'No adverse local anomaly flagged'}</p>
-      </> : <p>Too few measurements for modelling. This location has no performance classification.</p>}
+          result.ifc_contextual_adverse === true ? 'Unusually poor compared with nearby locations.' : 'No unusually poor result flagged locally.'}</p>
+      </> : <p>Too few measurements to classify this location’s performance.</p>}
       <Details title="Technical details">
         <p>Quadkey {row.id}<br />Adaptive zoom {unit.zoom_level} · {unit.measured_child_tiles} measured tiles</p>
         {result && <p>D and E membership use tile counts.<br />IF-A percentile {result.ifa_percentile.toFixed(2)}

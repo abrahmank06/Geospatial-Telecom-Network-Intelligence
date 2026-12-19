@@ -2,18 +2,22 @@ import { useState } from 'react'
 import { levels } from './data'
 import { Distribution } from './Distribution'
 import type { Place } from './footprints'
-import { confidence, median, metrics, performanceScale, quantile, sortedValues, unit, type Metric, type Numeric } from './metrics'
+import { confidence, median, metrics, numeric, performanceScale, quantile, sortedValues, unit, type Metric, type Numeric } from './metrics'
 import { Section } from './ui'
 
 const format = (n: number) => n.toLocaleString('en-US')
 export const display = (value: number | null) => value === null ? 'Unavailable' : value.toFixed(2)
 
-export function Histogram({ rows, metric }: { rows: Place[]; metric: Metric }) {
+export function Histogram({ rows, metric, select }: { rows: Place[]; metric: Metric; select: (key: Numeric) => void }) {
+  const tabs = <div className="distribution-tabs" role="group" aria-label="Distribution metric">
+    {numeric.map(key => <button key={key} aria-pressed={metric === key}
+      onClick={() => select(key)}>{metrics[key]}</button>)}
+  </div>
   if (metric === 'profile' || metric === 'reliability') {
     const reliability = metric === 'reliability'
     const groups = reliability ? [...levels] : ['Higher', 'Lower', 'Insufficient']
     const palette = reliability ? confidence : [performanceScale[0], performanceScale[4], confidence[0]]
-    return <Distribution title={metrics[metric] + ' breakdown'} rows={groups.map((label,i) => ({
+    return <Distribution controls={tabs} title={metrics[metric] + ' breakdown'} rows={groups.map((label,i) => ({
       label, color: palette[i], count: rows.filter(row => reliability ? row.reliability === label : row.profile === label.toLowerCase()).length,
     }))} total={rows.length} scope="selected locations" note={reliability
       ? 'Very low reliability falls below the modelling threshold.' : 'Percentages include all selected locations, including any without a profile.'} />
@@ -29,6 +33,7 @@ export function Histogram({ rows, metric }: { rows: Place[]; metric: Metric }) {
   const peak = Math.max(...counts)
   const ranges = counts.map((_,i) => i === bins-1 ? i*step + '+' : i*step + ' to <' + (i+1)*step)
   return <Section title={metrics[metric] + ' distribution'}>
+    {tabs}
     <div className="histogram">
       <p>{format(rows.length)} locations · Median <strong>{display(mid)} {unit(metric)}</strong></p>
       <svg viewBox="0 0 360 183" aria-hidden="true">
@@ -93,7 +98,7 @@ function Measurements({ rows, names }: Props) {
       {format(start+1)}–{format(Math.min(start+20,rows.length))} of {format(rows.length)}
       <button disabled={start+20>=rows.length} onClick={() => setPage(page+1)}>Next</button></div>
     <div className="comparison" tabIndex={0} role="region" aria-label="Individual measurements">
-      <table><thead><tr>{['Location ID','District','Download (Mbps)','Upload (Mbps)','Latency (ms)','Reliability'].map(label =>
+      <table><thead><tr>{['Location ID','District','Download (Mbps)','Upload (Mbps)','Latency (ms)','Confidence'].map(label =>
         <th key={label}>{label}</th>)}</tr></thead><tbody>{rows.slice(start,start+20).map(r => <tr key={r.id}>
           <th scope="row">{r.id}</th><td>{names.get(r.district)}</td><td>{display(r.down)}</td><td>{display(r.up)}</td>
           <td>{display(r.latency)}</td><td>{r.reliability}</td></tr>)}</tbody></table>

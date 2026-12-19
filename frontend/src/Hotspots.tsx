@@ -5,8 +5,9 @@ import { members, support, type Catalogue } from './hotspotMap'
 import { HotspotDetail, number, residents, Sensitivity, useLoad } from './HotspotEvidence'
 import PakistanMap from './PakistanMap'
 import { Section, Statistic } from './ui'
+import { HotspotCharts } from './ViewerCharts'
 
-const fields = ['Hotspot','Locations','Measured tiles','Est. residents','Area (km²)','Adverse anomalies']
+const fields = ['Hotspot','Locations','Measured tiles','Est. residents','Area (km²)','Unusually poor performance']
 const score = (h:Hotspot,column:number) => [0,support(h),h.original_measured_tiles,h.population,h.measured_area_km2,h.adverse_pct][column]
 
 function Directory({rows,choose}: {rows:Hotspot[];choose:(id:string)=>void}) {
@@ -29,7 +30,7 @@ function Directory({rows,choose}: {rows:Hotspot[];choose:(id:string)=>void}) {
           {label} {order.column===column?order.sign===1?'↑':'↓':'↕'}</button></th>)}</tr></thead>
         <tbody>{matches.map(h=><tr key={h.hotspot_id}>
           <th scope="row"><button onClick={()=>choose(h.hotspot_id)}>{h.hotspot_id}</button></th>
-          <td>{number(support(h))}{h.support_warning_lt10 && <small>Limited support</small>}</td>
+          <td>{number(support(h))}{h.support_warning_lt10 && <small>Few locations</small>}</td>
           <td>{number(h.original_measured_tiles)}</td><td>{residents(h.population)}</td><td>{h.measured_area_km2.toFixed(2)}</td>
           <td>{h.adverse_parents} of {support(h)} ({h.adverse_pct.toFixed(1)}%)</td>
         </tr>)}</tbody></table>
@@ -63,13 +64,13 @@ function CatalogueView({method}: {method:Catalogue}) {
       <Statistic label="Hotspots" value={number(rows.length)} icon={MapPinned}/>
       <Statistic label="Measured tiles" value={number(rows.reduce((s,r)=>s+r.original_measured_tiles,0))} icon={Grid2X2}/>
       <Statistic label="Estimated residents" value={residents(population)} icon={Users}/>
-      <Statistic label="Limited support" value={number(limited)} icon={CircleAlert}/>
+      <Statistic label="Based on few locations" value={number(limited)} icon={CircleAlert}/>
     </dl>
     <div ref={map} tabIndex={-1} className="hot-map">
       <Section title={h ? 'Measured footprint · '+id : 'Hotspots across Pakistan'}>
         {!h && <div className="profile-controls">
           <label><input type="checkbox" checked={excludeLimited} disabled={!limited}
-            onChange={event=>setExcludeLimited(event.target.checked)} />Exclude limited support</label>
+            onChange={event=>setExcludeLimited(event.target.checked)} />Hide hotspots with fewer than 10 locations</label>
           <span role="status">{rows.length-(excludeLimited?limited:0)} of {rows.length} hotspots on map</span>
         </div>}
         <div className="hot-split">
@@ -79,7 +80,8 @@ function CatalogueView({method}: {method:Catalogue}) {
         </div>
       </Section>
     </div>
-    <p className="hot-note">Totals cover the full catalogue. Estimates include known residents within measured tiles only. Limited support means fewer than ten distinct locations. Small samples can produce large percentage changes.</p>
+    <p className="hot-note">Totals include all hotspots in this view. Resident estimates cover measured areas with population data. They cannot tell us how many people experienced a problem.</p>
+    <HotspotCharts rows={rows} selected={h} exclude={excludeLimited} />
     <Directory rows={rows} choose={choose}/>
     <details className="interpretation" onToggle={e=>showSensitivity(e.currentTarget.open)}>
       <summary>Detection method and sensitivity</summary>

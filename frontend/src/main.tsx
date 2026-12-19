@@ -6,6 +6,7 @@ import { Activity, BookOpen, CalendarDays, ChevronRight, Grid2X2, LayoutDashboar
 import { overview, type Overview } from './data'
 import { OverviewDistribution } from './Distribution'
 import { Coverage, Comparison, lowerShare } from './OverviewDetails'
+import { RegionalProfiles } from './ViewerCharts'
 import { ErrorState, Loading, Notice, PageHeader, Section, Statistic } from './ui'
 import '@fontsource-variable/geist'
 import '@fontsource/ibm-plex-mono/latin-500.css'
@@ -14,10 +15,10 @@ import './styles.css'
 const pages = [
   { path: '/', title: 'Overview', icon: LayoutDashboard, description: 'Mobile network performance across measured locations in Pakistan.' },
   { path: '/network-explorer', title: 'Network Explorer', icon: MapPinned, description: 'Explore download speed, upload speed and latency at measured locations.' },
-  { path: '/hotspots', title: 'Hotspots', icon: RadioTower, description: 'Find areas where nearby locations show lower network performance.' },
-  { path: '/anomalies', title: 'Anomalies', icon: Activity, description: 'Review locations with unusual network performance and the evidence behind each result.' },
-  { path: '/investigations', title: 'Investigations', icon: ScanSearch, description: 'Compare locations and hotspots by the reasons they merit a closer look.' },
-  { path: '/methodology', title: 'Methodology', icon: BookOpen, description: 'Understand the measurements, reliability levels and limitations of this analysis.' },
+  { path: '/hotspots', title: 'Performance Hotspots', icon: RadioTower, description: 'Find areas where nearby locations show lower network performance.' },
+  { path: '/anomalies', title: 'Unusual Performance', icon: Activity, description: 'See which locations stand out and why.' },
+  { path: '/investigations', title: 'Areas to Investigate', icon: ScanSearch, description: 'Compare the reasons locations and hotspots deserve a closer look.' },
+  { path: '/methodology', title: 'About the Analysis', icon: BookOpen, description: 'Learn how the measurements were collected, how results were compared and where evidence is limited.' },
 ]
 
 const PakistanMap = lazy(() => import('./PakistanMap'))
@@ -56,17 +57,17 @@ function OverviewPage() {
       <Statistic label="Analysed locations" value={data.eligible.toLocaleString('en-US')} icon={Grid2X2} />
       <Statistic label="Lower performance" value={lowerShare(data)} icon={TrendingDown} />
       <Statistic label="Primary hotspots" value={String(data.primary_count)} icon={RadioTower} />
-      <Statistic label="Adverse anomalies" value={String(data.adverse)} icon={Activity} />
+      <Statistic label="Unusually poor performance" value={String(data.adverse)} icon={Activity} />
     </dl>
     <Section title={'Network performance · ' + data.name}>
       <Suspense fallback={<p role="status">Loading map…</p>}><PakistanMap key={scope} scope={scope} resetScope={() => choose('PAK')} /></Suspense>
     </Section>
-    <Notice>Map controls change the display only. Performance profiles compare locations across Pakistan.
-      Areas without measurements have unknown performance.</Notice>
+    <Notice>Lower performance is relative to other locations across Pakistan. Blank areas may have no measurements or be hidden by map filters. The map cannot tell us where service is unavailable.</Notice>
     <div className="overview-charts">
       <Coverage data={data} />
       <OverviewDistribution data={data} />
     </div>
+    <RegionalProfiles rows={rows} selected={scope} choose={choose} />
     <Comparison regions={rows.slice(1)} selected={scope} choose={choose} />
     <details className="interpretation"><summary>Understanding these results</summary>
       <p>Testing varies by area. Of {data.parents.toLocaleString('en-US')} measured locations in {data.name},
@@ -74,7 +75,7 @@ function OverviewPage() {
         The lower performance percentage uses only analysed locations.</p>
       <p>Each location belongs to the region of its dominant district. Coverage uses the individual measured tiles assigned to the region.
         {' '}These figures describe where tests took place. They cannot tell us where mobile service is available.</p>
-      <NavLink to="/methodology">Methodology</NavLink>
+      <NavLink to="/methodology">About the Analysis</NavLink>
     </details>
   </>
 }

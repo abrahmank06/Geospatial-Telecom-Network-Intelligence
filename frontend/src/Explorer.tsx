@@ -4,6 +4,7 @@ import { centroids, districtNames, overview } from './data'
 import { Empty, Statistic } from './ui'
 import { median, metrics, nationalScales, numeric, rank, unit, type Metric } from './metrics'
 import PakistanMap from './PakistanMap'
+import { PerformanceRanges } from './ViewerCharts'
 import { Districts, Histogram, Individual, display } from './ExplorerStats'
 
 async function load() {
@@ -19,8 +20,9 @@ function Filters({ data }: { data: Awaited<ReturnType<typeof load>> }) {
   const [minimum, threshold] = useState(1)
   const [metric, select] = useState<Metric>('down')
   const picker = useRef<HTMLSelectElement>(null)
-  const rows = useMemo(() => all.filter(r => (scope === 'PAK' || r.region === scope)
-    && (!district || r.district === district) && rank(r) >= minimum), [all,scope,district,minimum])
+  const national = useMemo(() => all.filter(r => rank(r) >= minimum), [all,minimum])
+  const rows = useMemo(() => national.filter(r => (scope === 'PAK' || r.region === scope)
+    && (!district || r.district === district)), [national,scope,district])
   const options = [...names].filter(([id]) => scope==='PAK' || districts.get(id) === scope)
     .sort((a,b) => a[1].localeCompare(b[1]))
   function reset() { region('PAK'); focus(''); threshold(1); select('down') }
@@ -37,7 +39,7 @@ function Filters({ data }: { data: Awaited<ReturnType<typeof load>> }) {
       <label>District<select ref={picker} value={district} onChange={e => choose(e.target.value)}>
         <option value="">All districts</option>
         {options.map(([id,name]) => <option key={id} value={id}>{name}</option>)}</select></label>
-      <label>Reliability<select value={minimum} onChange={e => threshold(Number(e.target.value))}>
+      <label>Measurement confidence<select value={minimum} onChange={e => threshold(Number(e.target.value))}>
         {['All measured','Low or above','Moderate or above','Higher'].map((name,i) =>
           <option key={name} value={i}>{name}</option>)}</select></label>
       <button onClick={reset}>Reset filters</button>
@@ -47,7 +49,7 @@ function Filters({ data }: { data: Awaited<ReturnType<typeof load>> }) {
         icon={[ArrowDown, ArrowUp, Timer][i]} value={display(median(rows,k))} />)}
       <Statistic label="Locations" value={rows.length.toLocaleString('en-US')} icon={Grid2X2} />
     </dl>
-    {!rows.length ? <Empty>No matching locations. Try a lower reliability requirement or a wider area.</Empty> : <>
+    {!rows.length ? <Empty>No matching locations. Try a lower confidence setting or a wider area.</Empty> : <>
       <section className="panel">
         <h2>{scopeName}</h2>
         <div role="group" aria-label="Map layer" className="layer-switch">
@@ -60,10 +62,11 @@ function Filters({ data }: { data: Awaited<ReturnType<typeof load>> }) {
         <p>The four cutoffs are the 20th, 40th, 60th and 80th percentiles of the {regions[0].eligible.toLocaleString('en-US')} analysed locations across Pakistan.
           They stay fixed when you filter. Labels are rounded. Values at a cutoff enter the next band. Higher latency means more delay.</p>
         <p>Each location counts once. Groups change with zoom. Filters set the summary and distribution. Locations are assigned to their dominant district.
-          Very low reliability locations have measurements but no performance profile. Blank areas have no visible measurements.</p>
+          Confidence reflects the number of tests and devices. Locations with very low confidence have measurements but no performance profile. Blank areas have no visible measurements.</p>
       </details>
+      <PerformanceRanges rows={rows} national={national} area={scopeName ?? 'Selected area'} local={scope!=='PAK'} />
       <div className="explorer-analysis">
-        <div className="explorer-plot"><Histogram rows={rows} metric={metric} /></div>
+        <div className="explorer-plot"><Histogram rows={rows} metric={metric} select={select} /></div>
         <Districts rows={rows} names={names} choose={id => {
           choose(id)
           picker.current?.focus({preventScroll:true})

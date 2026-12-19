@@ -147,7 +147,7 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
       if (!row) return clear()
       lines = [names.get(row.district) ?? 'District unavailable', profiles[row.profile].name,
         'Download   ' + row.down.toFixed(1) + ' Mbps', 'Upload   ' + row.up.toFixed(1) + ' Mbps',
-        'Latency   ' + row.latency.toFixed(1) + ' ms', 'Measurement reliability   ' + row.reliability]
+        'Latency   ' + row.latency.toFixed(1) + ' ms', 'Measurement confidence   ' + row.reliability]
     }
     const content = document.createElement('div')
     lines.forEach((line, i) => {
