@@ -22,6 +22,7 @@ const pages = [
 
 const PakistanMap = lazy(() => import('./PakistanMap'))
 const Explorer = lazy(() => import('./Explorer'))
+const Hotspots = lazy(() => import('./Hotspots'))
 
 function OverviewPage() {
   const [rows, setRows] = useState<Overview[]>()
@@ -133,6 +134,7 @@ function AppShell() {
             <PageHeader title={page.title}>{page.description}</PageHeader>
             {page.path === '/' && <OverviewPage />}
             {page.path === '/network-explorer' && <Suspense fallback={<Loading />}><Explorer /></Suspense>}
+            {page.path === '/hotspots' && <Suspense fallback={<Loading />}><Hotspots /></Suspense>}
           </>} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

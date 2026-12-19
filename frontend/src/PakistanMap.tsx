@@ -6,6 +6,7 @@ import { boundaries, centroids, districtNames, levels } from './data'
 import { blues, confidence, performanceScale, metrics, unit, type ExplorerMap } from './metrics'
 import { addPerformance, colors, individualZoom, profiles, type Visibility } from './performance'
 import { MapContainer } from './ui'
+import { addHotspots, type HotspotView } from './hotspotMap'
 import LocationPanel from './LocationPanel'
 import type { Selection } from './performance'
 import type { Mode } from './footprints'
@@ -47,7 +48,7 @@ function Legend({ view, grouped }: { view: ExplorerMap; grouped: boolean }) {
     <span>Fixed national bands. {grouped ? 'Groups show medians. Larger circles include more locations.' : 'Each colour represents one location’s measurement.'}</span></>
 }
 
-export default function PakistanMap({ scope, resetScope, explorer }: { scope: string; resetScope: () => void; explorer?: ExplorerMap }) {
+export default function PakistanMap({ scope, resetScope, explorer, hotspots }: { scope: string; resetScope: () => void; explorer?: ExplorerMap; hotspots?: HotspotView }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
   const reset = useRef<() => void>(() => {})
@@ -59,6 +60,16 @@ export default function PakistanMap({ scope, resetScope, explorer }: { scope: st
   const [selection, select] = useState<Selection>()
   const [visible, setVisible] = useState<Visibility>({ higher: true, lower: true, insufficient: !!explorer })
   const updateLayers = useRef<ReturnType<typeof addPerformance> | null>(null)
+  const focusHotspot = useRef<ReturnType<typeof addHotspots> | null>(null)
+  useEffect(() => {
+    if (!status && hotspots && focusHotspot.current)
+      map.current?.setFilter('analysed', hotspots.excludeLimited ? ['==', 'limited', false] : null)
+  }, [status, hotspots?.excludeLimited])
+  useEffect(() => {
+    if (status || !hotspots || !focusHotspot.current) return
+    focusHotspot.current(hotspots.selected, hotspots.geometry)
+    if (!hotspots.selected) reset.current()
+  }, [status, hotspots?.selected, hotspots?.geometry])
   function close() {
     select(undefined)
     map.current?.getCanvas().focus({ preventScroll: true })
@@ -92,7 +103,7 @@ export default function PakistanMap({ scope, resetScope, explorer }: { scope: st
     setStatus('Loading boundaries…')
 
     async function start() {
-      const [regions, all, names] = await Promise.all([boundaries('regions'), centroids(), districtNames()])
+      const [regions, all, names] = await Promise.all([boundaries('regions'), hotspots ? [] : centroids(), hotspots ? new globalThis.Map<string,string>() : districtNames()])
       const locations = explorer?.rows ?? (scope === 'PAK' ? all : all.filter(place => place.region === scope))
       const extent = explorer?.district ? await boundaries('districts') : regions
       const focus = explorer?.district || scope
@@ -155,7 +166,8 @@ export default function PakistanMap({ scope, resetScope, explorer }: { scope: st
       })
       instance.on('load', () => {
         if (disposed) return
-        updateLayers.current = addPerformance(instance, locations, names, item => {
+        if (hotspots) focusHotspot.current = addHotspots(instance, hotspots)
+        else updateLayers.current = addPerformance(instance, locations, names, item => {
           select(item)
           instance.easeTo({ center: [item.row.lng, item.row.lat], duration: 200 }, { controlZoom: true })
         }, setMode, explorer)
@@ -195,13 +207,14 @@ export default function PakistanMap({ scope, resetScope, explorer }: { scope: st
       disposed = true
       observer?.disconnect()
       updateLayers.current = null
+      focusHotspot.current = null
       map.current?.remove()
       map.current = null
     }
-  }, [attempt, scope, explorer?.rows, explorer?.district])
+  }, [attempt, scope, explorer?.rows, explorer?.district, hotspots?.rows])
 
   return <>
-    {!explorer && <div className="profile-controls" role="group" aria-label="Visible locations">
+    {!explorer && !hotspots && <div className="profile-controls" role="group" aria-label="Visible locations">
       {(Object.keys(profiles) as (keyof Visibility)[]).map(key =>
         <label key={key}>
           <input type="checkbox" checked={visible[key]} onChange={() => setVisible(old => ({ ...old, [key]: !old[key] }))} />
@@ -216,7 +229,7 @@ export default function PakistanMap({ scope, resetScope, explorer }: { scope: st
     {!status && <div className="map-tools" role="group" aria-label="Map controls">
       <button aria-label="Zoom in" title="Zoom in" onClick={() => map.current?.zoomIn({}, { controlZoom: true })}><Plus size={19} /></button>
       <button aria-label="Zoom out" title="Zoom out" onClick={() => map.current?.zoomOut({}, { controlZoom: true })}><Minus size={19} /></button>
-      <button aria-label={explorer ? 'Fit selected geography' : 'Reset to Pakistan'} title={explorer ? 'Fit selected geography' : 'Reset to Pakistan'} onClick={() => { select(undefined); if (explorer || scope === 'PAK') reset.current(); else resetScope() }}><Maximize size={17} /></button>
+      <button aria-label={explorer ? 'Fit selected geography' : 'Reset to Pakistan'} title={explorer ? 'Fit selected geography' : 'Reset to Pakistan'} onClick={() => { select(undefined); if (hotspots?.selected) resetScope(); else if (explorer || scope === 'PAK') reset.current(); else resetScope() }}><Maximize size={17} /></button>
     </div>}
     {error ? <p className="map-message" role="alert">{error}
       <button onClick={() => setAttempt(n => n + 1)}>Try again</button></p>
@@ -230,7 +243,10 @@ export default function PakistanMap({ scope, resetScope, explorer }: { scope: st
     </div>
     <div className="map-key" aria-live="polite">
       {explorer && <Legend view={explorer} grouped={grouped} />}
-      {mode === 'areas' ? <span>Select a measured tile to inspect its location. Blank areas have no visible measurements.</span>
+      {hotspots ? hotspots.geometry ? <span>Blue tiles show the measured footprint of {hotspots.selected?.hotspot_id}. Gaps are outside this hotspot.</span>
+        : <><span>● 10 or more locations { !hotspots.excludeLimited && '　○ Fewer than 10' }</span>
+          <span>Each circle is one hotspot. Zoom in to separate nearby markers.</span></>
+      : mode === 'areas' ? <span>Select a measured tile to inspect its location. Blank areas have no visible measurements.</span>
       : mode === 'loading' ? <span>Loading measured footprints…</span>
       : mode === 'failed' ? <span>Showing dots. Footprints unavailable. <button onClick={() => updateLayers.current?.refresh()}>Retry</button></span>
       : explorer ? <span>{grouped ? 'Select a group to zoom in.' : 'Select a location to inspect it.'}</span>

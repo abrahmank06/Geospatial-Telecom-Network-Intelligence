@@ -16,12 +16,24 @@ type Geometry = FeatureCollection<Polygon | MultiPolygon, { source_quadkey: stri
 type Location = Row & { quadkey: string; population: number | null; network_profile: string | null
   tests: number; devices_lower_bound: number; devices_upper_bound: number; measured_child_tiles: number
   zoom_level: number; pakistan_area_km2: number; population_valid_area_fraction: number | null }
-type Child = Row & { source_quadkey: string; adaptive_key: string; population: number | null; district_id: string }
+export type Child = Row & { source_quadkey: string; adaptive_key: string; population: number | null; district_id: string
+  d_hotspot_id: string | null; e_hotspot_id: string | null; parent_aware_status: string | null; parent_support: number | null }
+export type Hotspot = Row & {
+  hotspot_id: string; centroid_lon: number; centroid_lat: number; original_measured_tiles: number
+  population: number | null; measured_area_km2: number; adverse_parents: number; adverse_pct: number
+  parent_concentration_ratio: number; child_concentration_ratio: number; support_warning_lt10: boolean
+  distinct_parents_low: number; distinct_parents_moderate: number; distinct_parents_higher: number
+  median_anomaly_percentile: number; max_anomaly_percentile: number
+}
+type Scenario = { experiment: string; hotspots: number; child_membership_jaccard: number; footprint_jaccard: number }
 type Tables = {
   units: Location; children: Child; evidence: Row & {quadkey: string; anomaly_flag: boolean
     anomaly_type: string | null; ifa_percentile: number; ifc_percentile: number | null
     d_member_child_fraction: number; e_member_child_fraction: number }
-  primary: Row & {hotspot_id: string}; exploratory: Row & {hotspot_id: string}
+  primary: Hotspot; exploratory: Hotspot
+  d_stability: Row & {hotspot_id:string}
+  e_support: {hotspot_id:string; quadkey:string; membership_probability:number}
+  D_sensitivity: Scenario; E_sensitivity: Scenario
 }
 
 function record(value: unknown): value is Row {
@@ -105,8 +117,25 @@ export async function overview() {
 export function records<K extends keyof Tables>(name: K) {
   return rows<Tables[K]>(name, row => {
     if (name === 'evidence') return typeof row.quadkey === 'string'
-    if (name === 'primary' || name === 'exploratory') return typeof row.hotspot_id === 'string'
+    if (name === 'D_sensitivity' || name === 'E_sensitivity') return typeof row.experiment === 'string'
+      && count(row.hotspots) && [row.child_membership_jaccard,row.footprint_jaccard].every(Number.isFinite)
+    if (name === 'd_stability') return typeof row.hotspot_id === 'string'
+    if (name === 'e_support') return typeof row.hotspot_id === 'string' && typeof row.quadkey === 'string'
+      && Number.isFinite(row.membership_probability)
     if (row.population !== null && !Number.isFinite(row.population)) return false
+    if (name === 'primary' || name === 'exploratory') {
+      const primary = name === 'primary'
+      const n = primary ? row.distinct_parents : row.distinct_adaptive_parents
+      const fields = primary ? ['median_parent_avg_d_mbps','median_parent_avg_u_mbps','median_parent_avg_lat_ms','core_children','hdbscan_overlap_children']
+        : ['parent_median_avg_d_mbps','parent_median_avg_u_mbps','parent_median_avg_lat_ms','persistence','mean_membership_probability']
+      return typeof row.hotspot_id === 'string' && row.hotspot_id.startsWith(primary ? 'D-' : 'E-')
+        && count(n) && n > 0 && count(row.adverse_parents) && row.adverse_parents <= n
+        && row.support_warning_lt10 === (n < 10) && count(row.original_measured_tiles)
+        && count(row.distinct_parents_low) && count(row.distinct_parents_moderate) && count(row.distinct_parents_higher)
+        && row.distinct_parents_low + row.distinct_parents_moderate + row.distinct_parents_higher === n
+        && [...fields,'centroid_lon','centroid_lat','measured_area_km2','adverse_pct','parent_concentration_ratio',
+          'child_concentration_ratio','median_anomaly_percentile','max_anomaly_percentile'].every(key=>Number.isFinite(row[key]))
+    }
     if (name === 'children') return typeof row.source_quadkey === 'string' && typeof row.adaptive_key === 'string'
     return typeof row.quadkey === 'string' && (row.network_profile === null || typeof row.network_profile === 'string')
   })
