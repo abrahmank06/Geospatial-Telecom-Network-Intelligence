@@ -1,17 +1,24 @@
 declare const __SNAPSHOT__: string
+import type { FeatureCollection, Polygon, MultiPolygon } from 'geojson'
 const base = new URL(import.meta.env.BASE_URL + 'data/' + __SNAPSHOT__ + '/', document.baseURI)
 const cache = new Map<string, Promise<unknown>>()
 
 type Row = Record<string, unknown>
 type Asset = { path: string; count: number }
 type Manifest = { assets: Record<string, Asset>; period: string; chunk_index: string }
-export type Overview = { scope: string; id: string; eligible: number; lower: number; primary_count: number }
+export const levels = ['Very low', 'Low', 'Moderate', 'Higher'] as const
+export type Overview = { scope: string; id: string; name: string; eligible: number; lower: number; primary_count: number
+  parents: number; higher: number; reliability: Partial<Record<typeof levels[number], number>> }
 type Chunk = Asset & { district_id: string; bbox: number[] }
-type Geometry = { type: 'FeatureCollection'; features: { properties: { source_quadkey: string }; geometry: Row }[] }
-type Location = Row & { quadkey: string; population: number | null; network_profile: string | null }
-type Child = Row & { source_quadkey: string; adaptive_key: string; population: number | null }
+type Geometry = FeatureCollection<Polygon | MultiPolygon, { source_quadkey: string }>
+type Location = Row & { quadkey: string; population: number | null; network_profile: string | null
+  tests: number; devices_lower_bound: number; devices_upper_bound: number; measured_child_tiles: number
+  zoom_level: number; pakistan_area_km2: number; population_valid_area_fraction: number | null }
+type Child = Row & { source_quadkey: string; adaptive_key: string; population: number | null; district_id: string }
 type Tables = {
-  units: Location; children: Child; evidence: Row & {quadkey: string}
+  units: Location; children: Child; evidence: Row & {quadkey: string; anomaly_flag: boolean
+    anomaly_type: string | null; ifa_percentile: number; ifc_percentile: number | null
+    d_member_child_fraction: number; e_member_child_fraction: number }
   primary: Row & {hotspot_id: string}; exploratory: Row & {hotspot_id: string}
 }
 
@@ -61,9 +68,26 @@ async function rows<T>(name: string, valid: (row: Row) => boolean) {
   })
 }
 
+function validDistribution(row: Row) {
+  const counts = row.reliability
+  if (!record(counts) || !count(row.parents) || !count(row.higher) || !count(row.lower)
+    || row.lower + row.higher !== row.eligible) return false
+  let total = 0
+  for (const level of levels) {
+    const value = level in counts ? counts[level] : 0
+    if (!count(value)) return false
+    total += value
+  }
+  return total === row.parents && total - Number(counts['Very low'] ?? 0) === row.eligible
+}
+
+function overviewRows() {
+  return rows<Overview>('overview', row => typeof row.id === 'string' && typeof row.scope === 'string' && typeof row.name === 'string'
+    && count(row.eligible) && count(row.primary_count) && validDistribution(row))
+}
+
 export async function nationalOverview() {
-  const all = await rows<Overview>('overview', row => typeof row.id === 'string' && typeof row.scope === 'string'
-    && count(row.eligible) && count(row.lower) && row.lower <= row.eligible && count(row.primary_count))
+  const all = await overviewRows()
   const national = all.filter(row => row.scope === 'national' && row.id === 'PAK')
   if (national.length !== 1) {
     cache.delete((await manifest()).assets.overview.path)
@@ -88,18 +112,55 @@ export async function centroids() {
     if (!record(data) || !Array.isArray(data.columns) || !Array.isArray(data.rows) || data.rows.length !== asset.count)
       throw Error('Map data unavailable')
     const columns = data.columns
-    const key = columns.indexOf('quadkey')
-    if (!data.rows.every(row => Array.isArray(row) && row.length === columns.length && typeof row[key] === 'string'
-        && Number.isFinite(row[columns.indexOf('centroid_lon')]) && Number.isFinite(row[columns.indexOf('centroid_lat')])))
-      throw Error('Invalid map locations')
-    return { columns: columns as string[], rows: data.rows as unknown[][] }
+    const keys = ['quadkey', 'district_id', 'centroid_lon', 'centroid_lat', 'meets_modelling_threshold',
+      'network_profile', 'avg_d_mbps', 'avg_u_mbps', 'avg_lat_ms', 'observation_reliability']
+    const positions = keys.map(k => columns.indexOf(k))
+    const seen = new Set<string>()
+    return data.rows.map(row => {
+      if (!Array.isArray(row) || row.length !== columns.length) throw Error('Invalid location')
+      const [id, district, lng, lat, eligible, profile, down, up, latency, reliability] = positions.map(i => row[i])
+      const lower = profile === 'Lower Network Performance'
+      if (typeof id !== 'string' || seen.has(id) || typeof district !== 'string' || typeof reliability !== 'string'
+          || ![lng, lat, down, up, latency].every(Number.isFinite) || typeof eligible !== 'boolean'
+          || (eligible ? !lower && profile !== 'Higher Network Performance' : profile !== null))
+        throw Error('Invalid map location')
+      seen.add(id)
+      return { id: String(id), district: String(district), lng: Number(lng), lat: Number(lat),
+        down: Number(down), up: Number(up), latency: Number(latency), reliability: String(reliability),
+        profile: !eligible ? 'insufficient' as const : lower ? 'lower' as const : 'higher' as const }
+    })
   })
+}
+
+export async function districtNames() {
+  const overview = await overviewRows()
+  return new Map(overview.filter(row => row.scope === 'district').map(row => [row.id, row.name]))
+}
+
+type Boundaries = FeatureCollection<Polygon | MultiPolygon, { shapeID: string; shapeName: string }>
+
+export async function boundaries(level: 'regions' | 'districts') {
+  const asset = (await manifest()).assets[level]
+  if (!validAsset(asset)) throw Error('Boundary file missing')
+  return request(asset.path, (data): Boundaries => {
+    if (!record(data) || data.type !== 'FeatureCollection' || !Array.isArray(data.features) ||
+        !data.features.length || data.features.length !== asset.count ||
+        !data.features.every(f => typeof f?.properties?.shapeID === 'string' &&
+          typeof f.properties.shapeName === 'string' && ['Polygon', 'MultiPolygon'].includes(f.geometry?.type) &&
+          Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length))
+      throw Error('Invalid administrative boundaries')
+    return { type: 'FeatureCollection', features: data.features }
+  })
+}
+
+export function chunkIndex() {
+  return rows<Chunk>('chunk_index', row => typeof row.district_id === 'string'
+    && Array.isArray(row.bbox) && row.bbox.length === 4 && row.bbox.every(Number.isFinite) && validAsset(row))
 }
 
 export async function districtFootprints(id: string) {
   const release = await manifest()
-  const chunks = await rows<Chunk>('chunk_index', row => typeof row.district_id === 'string'
-    && Array.isArray(row.bbox) && row.bbox.length === 4 && row.bbox.every(Number.isFinite) && validAsset(row))
+  const chunks = await chunkIndex()
   const chunk = chunks.find(item => item.district_id === id)
   if (!chunk || release.assets['footprints/' + id]?.path !== chunk.path) throw Error('District unavailable')
   return request(chunk.path, data => {
@@ -107,6 +168,6 @@ export async function districtFootprints(id: string) {
         data.features.length !== chunk.count || !data.features.every(f => typeof f?.properties?.source_quadkey === 'string'
         && ['Polygon', 'MultiPolygon'].includes(f.geometry?.type) && Array.isArray(f.geometry.coordinates)))
       throw Error('Invalid district geometry')
-    return data as Geometry
+    return { type: 'FeatureCollection', features: data.features } satisfies Geometry
   })
 }

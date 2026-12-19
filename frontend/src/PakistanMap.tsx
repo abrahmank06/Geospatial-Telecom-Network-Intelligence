@@ -1,0 +1,208 @@
+import { useEffect, useRef, useState } from 'react'
+import { LngLatBounds, Map, ScaleControl, setWorkerUrl } from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import { Maximize, Minus, Plus } from 'lucide-react'
+import { boundaries, centroids, districtNames } from './data'
+import { addPerformance, colors, individualZoom, profiles, type Visibility } from './performance'
+import { MapContainer } from './ui'
+import LocationPanel from './LocationPanel'
+import type { Selection } from './performance'
+import type { Mode } from './footprints'
+import 'maplibre-gl/dist/maplibre-gl.css'
+
+setWorkerUrl(workerUrl)
+const districtZoom = 6.5
+
+function labels(source: string, minzoom: number, maxzoom: number) {
+  return {
+    id: source + '-labels', source, type: 'symbol' as const, minzoom, maxzoom,
+    layout: {
+      'text-field': '{shapeName}', 'text-font': ['Arial'], 'text-size': 12,
+      'text-max-width': 8, 'text-padding': 6,
+    },
+    paint: { 'text-color': '#414e67', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
+  }
+}
+
+export default function PakistanMap() {
+  const container = useRef<HTMLDivElement>(null)
+  const map = useRef<Map | null>(null)
+  const reset = useRef<() => void>(() => {})
+  const [attempt, setAttempt] = useState(0)
+  const [status, setStatus] = useState('Loading boundaries…')
+  const [error, setError] = useState('')
+  const [grouped, setGrouped] = useState(true)
+  const [mode, setMode] = useState<Mode>('dots')
+  const [selection, select] = useState<Selection>()
+  const [visible, setVisible] = useState<Visibility>({ higher: true, lower: true, insufficient: false })
+  const updateLayers = useRef<ReturnType<typeof addPerformance> | null>(null)
+  function close() {
+    select(undefined)
+    map.current?.getCanvas().focus({ preventScroll: true })
+  }
+  useEffect(() => {
+    updateLayers.current?.highlight(selection?.row.id ?? '')
+    if (!selection) return
+    if (window.matchMedia('(max-width: 900px)').matches)
+      container.current?.scrollIntoView({ block: 'start' })
+    if (!visible[selection.row.profile]) select(undefined)
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [selection, visible])
+
+  useEffect(() => {
+    if (!status) updateLayers.current?.filter(visible).catch(() => setError('Could not update the map.'))
+  }, [visible, status])
+
+  useEffect(() => {
+    const element = container.current!
+    let disposed = false
+    let observer: ResizeObserver | undefined
+    let districtRequested = false
+    let national = true
+    setError('')
+    select(undefined)
+    setMode('dots')
+    setStatus('Loading boundaries…')
+
+    async function start() {
+      const [regions, locations, names] = await Promise.all([boundaries('regions'), centroids(), districtNames()])
+      if (disposed) return
+      const bounds = new LngLatBounds()
+      for (const { geometry } of regions.features) {
+        const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
+        for (const ring of rings) {
+          for (const [lng, lat] of ring) bounds.extend([lng, lat])
+        }
+      }
+      const instance = new Map({
+        container: element, attributionControl: false, renderWorldCopies: false, trackResize: false,
+        fadeDuration: 0,
+        dragRotate: false, pitchWithRotate: false, maxPitch: 0, maxZoom: 16,
+        style: {
+          version: 8,
+          sources: { regions: { type: 'geojson', data: regions } },
+          layers: [
+            { id: 'background', type: 'background', paint: { 'background-color': '#DFE4EB' } },
+            { id: 'land', source: 'regions', type: 'fill', paint: { 'fill-color': '#FAFBFD' } },
+            { id: 'outlines', source: 'regions', type: 'line', paint: { 'line-color': '#74849f', 'line-width': 1.2 } },
+            labels('regions', 0, districtZoom),
+          ],
+        },
+      })
+      map.current = instance
+      instance.touchZoomRotate.disableRotation()
+      instance.keyboard.disableRotation()
+      instance.addControl(new ScaleControl({ maxWidth: 80 }), 'bottom-left')
+      instance.getCanvas().setAttribute('aria-label', 'Network performance in Pakistan. Use arrow keys to pan and plus or minus to zoom.')
+      reset.current = () => {
+        const narrow = element.clientWidth < 500
+        instance.fitBounds(bounds, {
+          padding: { left: 18, right: narrow ? 58 : 18, top: 22, bottom: 34 },
+          duration: 0,
+        })
+        national = true
+      }
+      reset.current()
+      observer = new ResizeObserver(() => {
+        const refit = national
+        instance.resize()
+        if (refit) reset.current()
+      })
+      observer.observe(element)
+      instance.on('movestart', event => {
+        if (event.originalEvent || 'controlZoom' in event) national = false
+      })
+      instance.on('idle', () => {
+        const view = instance.getBounds()
+        element.dataset.fullExtent = String(view.contains(bounds.getSouthWest()) && view.contains(bounds.getNorthEast()))
+      })
+      instance.on('error', event => {
+        console.error(event.error)
+        if (!disposed) setError('The map could not be displayed.')
+      })
+      instance.on('load', () => {
+        if (disposed) return
+        updateLayers.current = addPerformance(instance, locations, names, item => {
+          select(item)
+          instance.easeTo({ center: [item.row.lng, item.row.lat], duration: 200 }, { controlZoom: true })
+        }, setMode)
+        instance.once('idle', () => { if (!disposed) setStatus('') })
+        const update = async () => {
+          const zoom = instance.getZoom()
+          setGrouped(zoom < individualZoom)
+          element.dataset.zoom = String(zoom)
+          if (zoom < districtZoom || districtRequested) return
+          districtRequested = true
+          try {
+            const districts = await boundaries('districts')
+            if (disposed) return
+            instance.addSource('districts', { type: 'geojson', data: districts })
+            instance.addLayer({
+              id: 'district-lines', type: 'line', source: 'districts', minzoom: districtZoom,
+              paint: { 'line-color': '#a7b2c5', 'line-width': 0.9 },
+            }, 'outlines')
+            instance.addLayer(labels('districts', districtZoom, 24), 'analysed')
+          } catch {
+            if (!disposed) setError('District boundaries could not be loaded.')
+          }
+        }
+        instance.on('zoomend', update)
+        void update()
+      })
+    }
+
+    start().catch(() => {
+      if (!disposed) setError('Unable to open the map. Check your connection and WebGL support.')
+    })
+    return () => {
+      disposed = true
+      observer?.disconnect()
+      updateLayers.current = null
+      map.current?.remove()
+      map.current = null
+    }
+  }, [attempt])
+
+  return <>
+    <div className="profile-controls" role="group" aria-label="Visible locations">
+      {(Object.keys(profiles) as (keyof Visibility)[]).map(key =>
+        <label key={key}>
+          <input type="checkbox" checked={visible[key]} onChange={() => setVisible(old => ({ ...old, [key]: !old[key] }))} />
+          <span style={{ background: profiles[key].color }} />{profiles[key].name}
+        </label>)}
+    </div>
+    <div className="map-inspection">
+    <MapContainer>
+    <div className="map-canvas" ref={container} />
+    {!status && !error && !Object.values(visible).some(Boolean) &&
+      <p className="map-message" role="status">Select a category to show locations.</p>}
+    {!status && <div className="map-tools" role="group" aria-label="Map controls">
+      <button aria-label="Zoom in" title="Zoom in" onClick={() => map.current?.zoomIn({}, { controlZoom: true })}><Plus size={19} /></button>
+      <button aria-label="Zoom out" title="Zoom out" onClick={() => map.current?.zoomOut({}, { controlZoom: true })}><Minus size={19} /></button>
+      <button aria-label="Reset to Pakistan" title="Reset to Pakistan" onClick={() => { select(undefined); reset.current() }}><Maximize size={17} /></button>
+    </div>}
+    {error ? <p className="map-message" role="alert">{error}
+      <button onClick={() => setAttempt(n => n + 1)}>Try again</button></p>
+      : status && <p className="map-message" role="status">{status}</p>}
+    <span className="map-source">Boundaries · geoBoundaries</span>
+    </MapContainer>
+    {selection && <LocationPanel key={selection.row.id} item={selection} close={close}
+      zoom={mode === 'dots' ? () => map.current?.easeTo({
+        center: [selection.row.lng, selection.row.lat], zoom: 13, duration: 350,
+      }, { controlZoom: true }) : undefined} />}
+    </div>
+    <div className="map-key" aria-live="polite">
+      {mode === 'areas' ? <span>Select a measured tile to inspect its location. Blank areas have no visible measurements.</span>
+      : mode === 'loading' ? <span>Loading measured footprints…</span>
+      : mode === 'failed' ? <span>Showing dots. Footprints unavailable. <button onClick={() => updateLayers.current?.refresh()}>Retry</button></span>
+      : grouped && visible.higher && visible.lower ? <>
+        <span>Lower performance share</span>
+        <div className="share-scale">{colors.map((color, i) =>
+          <span key={color}><i style={{ background: color }} />{i * 20}–{(i + 1) * 20}%</span>)}</div>
+        <span>Larger circles group more locations. Select a group to zoom in.</span>
+      </> : <span>{grouped ? 'Circles group locations in the selected categories.' : 'Each dot represents one measured location.'}</span>}
+    </div>
+  </>
+}

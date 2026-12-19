@@ -21,22 +21,174 @@ async function verify() {
   assert.deepEqual(await page.locator('dd').allTextContents(), [
     row.eligible.toLocaleString('en-US'), (100 * row.lower / row.eligible).toFixed(1) + '%', String(row.primary_count),
   ])
-  assert.deepEqual(requests.splice(0), ['manifest.json', 'overview.json'])
+  await page.getByLabel('Zoom in', { exact: true }).waitFor()
+  assert.deepEqual(requests.splice(0).sort(), ['centroids.json', 'manifest.json', 'overview.json', 'regions.geojson'])
 }
 async function layout(width, height, file) {
   await page.setViewportSize({ width, height })
   await page.evaluate(() => document.fonts.ready)
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('.maplibregl-canvas')
+    return canvas?.clientWidth >= 250 && canvas.clientHeight >= 300
+      && canvas.clientWidth === document.querySelector('.map-space').clientWidth
+  })
+  await page.waitForSelector('.map-canvas[data-full-extent="true"]')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   if (file) await page.screenshot({ path: 'screenshots/' + file + '.png', fullPage: true })
+}
+async function checkChart(file) {
+  const chart = page.locator('.national-chart')
+  const picker = chart.getByRole('combobox')
+  const check = async (values, total) => {
+    await chart.locator('svg path').first().waitFor()
+    assert.deepEqual(await chart.locator('li').allTextContents(), Object.entries(values).map(([key, count]) =>
+      key + count.toLocaleString('en-US') + (100 * count / total).toFixed(1) + '%'))
+    await page.waitForFunction(() => {
+      const host = document.querySelector('.bar-plot')
+      return host.clientWidth > 0 && Math.abs(host.querySelector('svg').clientWidth - host.clientWidth) < 2
+    })
+  }
+  const { Low, Moderate, Higher } = row.reliability
+  await check({ 'Very low': row.reliability['Very low'], Low, Moderate, Higher }, row.parents)
+  await chart.screenshot({ path: 'screenshots/' + file + '.png' })
+  await picker.focus()
+  await page.keyboard.press('ArrowDown')
+  await check({ Lower: row.lower, Higher: row.higher }, row.eligible)
+  await picker.selectOption('reliability')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  console.log(file, 'counts, percentages and keyboard selection passed')
+}
+async function checkMap() {
+  const totals = async (layer = 'analysed') => page.evaluate(layer => {
+    const map = window.testMap
+    const features = map.queryRenderedFeatures({ layers: [layer] })
+    return features.reduce((sum, { properties: p }) => [
+      sum[0] + (p.point_count ?? 1), sum[1] + (p.low ?? p.lower),
+    ], [0, 0])
+  }, layer)
+  const settled = () => page.evaluate(() => new Promise(resolve => {
+    window.testMap.once('idle', () => resolve(true))
+    window.testMap.triggerRepaint()
+  }))
+  assert.deepEqual(await totals(), [row.eligible, row.lower])
+  const grey = page.getByLabel('Insufficient measurements', { exact: true })
+  await grey.check()
+  await page.waitForFunction(() => window.testMap.getLayer('insufficient') && window.testMap.loaded())
+  await settled()
+  assert.deepEqual(await totals(), [row.eligible, row.lower])
+  assert.deepEqual(await totals('insufficient'), [row.parents - row.eligible, 0])
+  await grey.uncheck()
+  const higher = page.getByLabel('Higher performance', { exact: true })
+  await higher.uncheck()
+  await page.waitForFunction(() => window.testMap.queryRenderedFeatures({ layers: ['analysed'] })
+    .every(({ properties: p }) => (p.low ?? p.lower) === (p.point_count ?? 1)))
+  await settled()
+  assert.deepEqual(await totals(), [row.lower, row.lower])
+  await higher.check()
+  await page.waitForFunction(() => window.testMap.queryRenderedFeatures({ layers: ['analysed'] })
+    .some(({ properties: p }) => p.low < p.point_count))
+  await settled()
+  const marker = async () => page.evaluate(() => {
+    const map = window.testMap
+    const features = map.queryRenderedFeatures({ layers: ['analysed'] })
+    const feature = features.sort((a,b) => (b.properties.point_count ?? 1) - (a.properties.point_count ?? 1))[0]
+    const point = map.project(feature.geometry.coordinates)
+    const rect = map.getCanvas().getBoundingClientRect()
+    return [rect.left + point.x, rect.top + point.y]
+  })
+  const group = await marker()
+  await page.mouse.move(...group)
+  await page.getByText('Select to zoom in').waitFor()
+  const before = await page.evaluate(() => window.testMap.getZoom())
+  await page.mouse.click(...group)
+  await page.waitForFunction(z => window.testMap.getZoom() > z && !window.testMap.isMoving(), before)
+  const locations = JSON.parse(await readFile('../dashboard_export/2025Q1-v1/centroids.json', 'utf8'))
+  for (const district of ['Karachi', 'Lahore', 'Islamabad', 'Barkhan']) {
+    const ids = data.filter(r => r.scope === 'district' && r.name.includes(district)).map(r => r.id)
+    const location = locations.rows.find(r => ids.includes(r[3]) && r[5])
+    assert(location, district)
+    await page.evaluate(center => window.testMap.jumpTo({ center, zoom: 11 }).getZoom(), location.slice(1, 3))
+    await settled()
+    assert(await page.evaluate(() => {
+      const points = window.testMap.queryRenderedFeatures({ layers: ['analysed'] })
+      return points.length > 0 && points.every(f => !f.properties.cluster)
+    }), district)
+    if (district === 'Lahore') {
+      await page.locator('.map-space').screenshot({ path: 'screenshots/lahore.png' })
+    }
+  }
+  await page.mouse.move(...await marker())
+  await page.locator('.performance-tip').getByText(/Measurement reliability/).waitFor()
+  await page.mouse.click(...await marker())
+  const panel = page.locator('.location-panel')
+  await panel.getByText('Investigation tags').waitFor()
+  await page.locator('.map-inspection').screenshot({ path: 'screenshots/inspection.png' })
+  await panel.getByText('Show measured footprint').click()
+  await page.getByText(/Select a measured tile/).waitFor()
+  await settled()
+  assert.deepEqual(await totals(), [0, 0])
+  await panel.getByText('Technical details').click()
+  const key = (await panel.innerText()).match(/Quadkey (\d+)/)[1]
+  assert(await page.evaluate(key => window.testMap.queryRenderedFeatures({layers:['chosen']})
+    .some(f => f.properties.key === key), key))
+  await page.keyboard.press('Escape')
+  await panel.waitFor({ state: 'hidden' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('.map-space').scrollIntoViewIfNeeded()
+  await settled()
+  const tile = await page.evaluate(key => {
+    const map = window.testMap
+    const f = map.queryRenderedFeatures({layers:['measured']}).find(f => f.properties.key === key)
+    const ring = f.geometry.coordinates[0]
+    const points = ring.map(p => map.project(p))
+    return { x: points.reduce((s,p) => s+p.x,0)/points.length, y: points.reduce((s,p) => s+p.y,0)/points.length }
+  }, key)
+  await page.locator('.maplibregl-canvas').click({ position: tile })
+  await panel.getByText('Investigation tags').waitFor()
+  await settled()
+  assert(await panel.evaluate(node => {
+    const map = document.querySelector('.map-space').getBoundingClientRect()
+    return map.top >= -2 && map.bottom <= node.getBoundingClientRect().top
+  }))
+  await page.screenshot({ path: 'screenshots/footprint-mobile.png' })
+  await panel.getByText('Technical details').click()
+  assert((await panel.innerText()).includes('Quadkey ' + key))
+  assert(await panel.evaluate(node => node.scrollWidth <= node.clientWidth))
+  await page.getByLabel('Close location details').click()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  console.log('Marker, measured footprint and mobile panel agree', key)
+  const greyLocation = locations.rows.find(r => !r[5])
+  await page.evaluate(center => window.testMap.jumpTo({ center, zoom: 11 }).getZoom(), greyLocation.slice(1, 3))
+  await grey.check()
+  await higher.uncheck()
+  await page.getByLabel('Lower performance', { exact: true }).uncheck()
+  await settled()
+  await page.locator('.maplibregl-canvas').click()
+  await panel.getByText(/Too few measurements/).waitFor()
+  assert.equal(await panel.getByText('Investigation tags').count(), 0)
+  await grey.uncheck()
+  await panel.waitFor({ state: 'hidden' })
+  console.log('Insufficient measurements and filtered selection passed')
+  console.log('National totals, visibility, expansion and individual markers passed')
 }
 let server
 try {
   await mkdir('screenshots', { recursive: true })
-  server = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+  server = await createServer({
+    server: { host: '127.0.0.1', port: 0 },
+    plugins: [{
+      name: 'smoke-map-access', enforce: 'pre',
+      transform(code, id) {
+        if (id.endsWith('/PakistanMap.tsx')) return code.replace('map.current = instance', 'map.current = window.testMap = instance')
+      },
+    }],
+  })
   await server.listen()
   await page.goto(server.resolvedUrls.local[0])
   await verify()
   console.log('Development server and KPIs passed')
+  await checkMap()
+  requests.length = 0
   await page.evaluate(async () => {
     const api = await import('/src/data.ts')
     const index = await fetch('/data/2025Q1-v1/chunk_index.json').then(r => r.json())
@@ -53,6 +205,21 @@ try {
   await page.goto(url)
   await verify()
   await layout(1440, 900, 'desktop')
+  await checkChart('chart-desktop')
+  const zoom = () => page.locator('.map-canvas').evaluate(node => Number(node.dataset.zoom))
+  const initial = await zoom()
+  for (let i = 0; i < 4; i++) {
+    const previous = await zoom()
+    await page.getByLabel('Zoom in', { exact: true }).click()
+    await page.waitForFunction(z => Number(document.querySelector('.map-canvas').dataset.zoom) > z, previous)
+  }
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some(item => item.name.endsWith('/districts.geojson')))
+  assert.deepEqual(requests.splice(0), ['districts.geojson'])
+  const high = await zoom()
+  await page.getByLabel('Zoom out', { exact: true }).click()
+  await page.waitForFunction(z => Number(document.querySelector('.map-canvas').dataset.zoom) < z, high)
+  await page.getByLabel('Reset to Pakistan').click()
+  assert(Math.abs(await zoom() - initial) < 0.01)
   await page.getByLabel('Collapse sidebar').click()
   await page.getByLabel('Expand sidebar').click()
   const links = await page.locator('nav:visible a').allTextContents()
@@ -69,6 +236,7 @@ try {
   }
   await layout(768, 1024)
   await layout(320, 700)
+  await checkChart('chart-mobile')
   await layout(390, 844, 'mobile')
   const toggle = page.getByLabel('Open navigation')
   await toggle.focus()

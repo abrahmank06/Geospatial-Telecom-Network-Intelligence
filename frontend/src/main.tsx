@@ -1,10 +1,11 @@
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { lazy, StrictMode, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Activity, BookOpen, CalendarDays, ChevronRight, Grid2X2, LayoutDashboard,
   MapPinned, Menu, PanelLeftClose, PanelLeftOpen, RadioTower, ScanSearch, TrendingDown, X } from 'lucide-react'
 import { nationalOverview, type Overview } from './data'
-import { ErrorState, Loading, MapContainer, Notice, PageHeader, Section, Statistic } from './ui'
+import { NationalDistribution } from './Distribution'
+import { ErrorState, Loading, Notice, PageHeader, Section, Statistic } from './ui'
 import '@fontsource-variable/geist'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './styles.css'
@@ -17,6 +18,8 @@ const pages = [
   { path: '/investigations', title: 'Investigations', icon: ScanSearch, description: 'Compare locations and hotspots by the reasons they merit a closer look.' },
   { path: '/methodology', title: 'Methodology', icon: BookOpen, description: 'Understand the measurements, reliability levels and limitations of this analysis.' },
 ]
+
+const PakistanMap = lazy(() => import('./PakistanMap'))
 
 function Preview() {
   const [data, setData] = useState<Overview>()
@@ -37,9 +40,12 @@ function Preview() {
       <Statistic label="Lower performance" value={share} icon={TrendingDown} />
       <Statistic label="Primary hotspots" value={String(data.primary_count)} icon={RadioTower} />
     </dl>
-    <Section title="Network performance map"><MapContainer /></Section>
+    <Section title="Network performance">
+      <Suspense fallback={<p role="status">Loading map…</p>}><PakistanMap /></Suspense>
+    </Section>
     <Notice>Testing varies by area. Lower performance is relative to other analysed locations.
       Areas without measurements have unknown performance.</Notice>
+    <NationalDistribution data={data} />
   </>
 }
 

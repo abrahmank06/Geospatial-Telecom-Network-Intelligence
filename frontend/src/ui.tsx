@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Info, Map, type LucideIcon } from 'lucide-react'
+import { Info, type LucideIcon } from 'lucide-react'
 
 export const warnings = {
   support: 'Fewer than ten locations contribute to this hotspot. A single location can change its percentage substantially.',
@@ -22,9 +22,8 @@ export function Statistic({ label, value, icon: Icon }: { label: string; value: 
 export function ChartContainer({ title, children }: Content & { title: string }) {
   return <figure className="panel"><figcaption>{title}</figcaption>{children}</figure>
 }
-export function MapContainer({ children }: { children?: ReactNode }) {
-  return <div className="map-space">{children ?? <div className="map-label"><Map size={34} strokeWidth={1.5} aria-hidden />
-    <span>Map preview coming soon</span></div>}</div>
+export function MapContainer({ children }: Content) {
+  return <div className="map-space">{children}</div>
 }
 export function Filter({ label, options, value, onChange }: {
   label: string; options: string[]; value: string; onChange: (value: string) => void

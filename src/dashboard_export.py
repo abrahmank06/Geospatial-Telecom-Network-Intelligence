@@ -3,9 +3,11 @@ import csv
 import gzip
 import hashlib
 import json
+from contextlib import contextmanager
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from shutil import rmtree
 from time import perf_counter
+from uuid import uuid4
 
 import geopandas as gpd
 import pandas as pd
@@ -251,6 +253,20 @@ def reports(folder, manifest, elapsed, checks):
     (OUT / "export_report.md").write_text("\n".join(lines)+"\n",encoding="utf8")
 
 
+@contextmanager
+def staging_directory():
+    # On Windows, TemporaryDirectory creates an owner-only ACL that can
+    # survive promotion. Inherit dashboard_export's permissions instead.
+    staging = OUT / (".staging-" + uuid4().hex)
+    staging.mkdir()
+    try:
+        yield staging
+    finally:
+        # Keep the recovery copy if promotion and rollback both failed.
+        if not (staging / "previous").exists() or (OUT / VERSION).exists():
+            rmtree(staging)
+
+
 def main():
     start = perf_counter()
     OUT.mkdir(exist_ok=True)
@@ -262,8 +278,8 @@ def main():
     try:
         require(checks, "Stage 1 manifest", before == protected and not audit["status_counts"].get("FAIL"))
         frames = tables()
-        with TemporaryDirectory(dir=OUT) as temp:
-            folder = Path(temp) / VERSION
+        with staging_directory() as temp:
+            folder = temp / VERSION
             folder.mkdir()
             manifest = release(folder, frames, audit)
             validate(folder, manifest, frames, checks, CONTRACT, audit)
@@ -276,7 +292,7 @@ def main():
             elapsed = perf_counter()-start
             log["seconds"] = elapsed
             target = OUT / VERSION
-            backup = Path(temp) / "previous"
+            backup = temp / "previous"
             if target.exists():
                 if not (target / "manifest.json").exists() or load(target / "manifest.json")["snapshot"] != VERSION:
                     raise ValueError("Unexpected release directory")
