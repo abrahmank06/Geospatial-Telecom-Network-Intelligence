@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { LngLatBounds, Map, ScaleControl, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Maximize, Minus, Plus } from 'lucide-react'
-import { boundaries, centroids, districtNames } from './data'
+import { boundaries, centroids, districtNames, levels } from './data'
+import { blues, confidence, performanceScale, metrics, unit, type ExplorerMap } from './metrics'
 import { addPerformance, colors, individualZoom, profiles, type Visibility } from './performance'
 import { MapContainer } from './ui'
 import LocationPanel from './LocationPanel'
@@ -24,7 +25,29 @@ function labels(source: string, minzoom: number, maxzoom: number) {
   }
 }
 
-export default function PakistanMap({ scope, resetScope }: { scope: string; resetScope: () => void }) {
+function Legend({ view, grouped }: { view: ExplorerMap; grouped: boolean }) {
+  const { metric, scales } = view
+  const bands = (palette: string[], labels: string[]) => <div className="metric-bands">
+    {labels.map((label,i) => <span key={i}><i style={{ background: palette[i] }} />{label}</span>)}
+  </div>
+  if (metric === 'profile' || metric === 'reliability') {
+    const profile = metric === 'profile'
+    return <>
+      {grouped && <><span>{profile ? 'Lower share among analysed locations' : 'Share meeting Low or above'}</span>
+        {bands(profile ? performanceScale : blues, ['0–20%', '20–40%', '40–60%', '60–80%', '80–100%'])}</>}
+      <span>{grouped ? 'Individual locations' : metrics[metric]}</span>
+      {profile ? bands([colors[0], colors[4], confidence[0]], ['Higher','Lower','Insufficient']) : bands(confidence, [...levels])}
+      {grouped && <span>Grey groups have no qualifying locations.</span>}
+    </>
+  }
+  const { cuts, colors: palette } = scales[metric]
+  const edges = cuts.map(v => v.toFixed(2))
+  return <><span>{metrics[metric]} ({unit(metric)})</span>
+    {bands(palette, ['< ' + edges[0], ...edges.slice(1).map((end,i) => edges[i] + '–' + end), '≥ ' + edges[3]])}
+    <span>Fixed national bands. {grouped ? 'Groups show medians. Larger circles include more locations.' : 'Each colour represents one location’s measurement.'}</span></>
+}
+
+export default function PakistanMap({ scope, resetScope, explorer }: { scope: string; resetScope: () => void; explorer?: ExplorerMap }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
   const reset = useRef<() => void>(() => {})
@@ -34,7 +57,7 @@ export default function PakistanMap({ scope, resetScope }: { scope: string; rese
   const [grouped, setGrouped] = useState(true)
   const [mode, setMode] = useState<Mode>('dots')
   const [selection, select] = useState<Selection>()
-  const [visible, setVisible] = useState<Visibility>({ higher: true, lower: true, insufficient: false })
+  const [visible, setVisible] = useState<Visibility>({ higher: true, lower: true, insufficient: !!explorer })
   const updateLayers = useRef<ReturnType<typeof addPerformance> | null>(null)
   function close() {
     select(undefined)
@@ -52,8 +75,10 @@ export default function PakistanMap({ scope, resetScope }: { scope: string; rese
   }, [selection, visible])
 
   useEffect(() => {
-    if (!status) updateLayers.current?.filter(visible).catch(() => setError('Could not update the map.'))
-  }, [visible, status])
+    if (status) return
+    if (explorer) updateLayers.current?.changeMetric(explorer.metric)
+    else updateLayers.current?.filter(visible).catch(() => setError('Could not update the map.'))
+  }, [visible, status, explorer?.metric])
 
   useEffect(() => {
     const element = container.current!
@@ -68,11 +93,13 @@ export default function PakistanMap({ scope, resetScope }: { scope: string; rese
 
     async function start() {
       const [regions, all, names] = await Promise.all([boundaries('regions'), centroids(), districtNames()])
-      const locations = scope === 'PAK' ? all : all.filter(place => place.region === scope)
+      const locations = explorer?.rows ?? (scope === 'PAK' ? all : all.filter(place => place.region === scope))
+      const extent = explorer?.district ? await boundaries('districts') : regions
+      const focus = explorer?.district || scope
       if (disposed) return
       const bounds = new LngLatBounds()
-      for (const { geometry, properties } of regions.features) {
-        if (scope !== 'PAK' && properties.shapeID !== scope) continue
+      for (const { geometry, properties } of extent.features) {
+        if (focus !== 'PAK' && properties.shapeID !== focus) continue
         const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
         for (const ring of rings) {
           for (const [lng, lat] of ring) bounds.extend([lng, lat])
@@ -131,22 +158,26 @@ export default function PakistanMap({ scope, resetScope }: { scope: string; rese
         updateLayers.current = addPerformance(instance, locations, names, item => {
           select(item)
           instance.easeTo({ center: [item.row.lng, item.row.lat], duration: 200 }, { controlZoom: true })
-        }, setMode)
+        }, setMode, explorer)
         instance.once('idle', () => { if (!disposed) setStatus('') })
         const update = async () => {
           const zoom = instance.getZoom()
           setGrouped(zoom < individualZoom)
           element.dataset.zoom = String(zoom)
-          if (zoom < districtZoom || districtRequested) return
+          if ((zoom < districtZoom && !explorer?.district) || districtRequested) return
           districtRequested = true
           try {
             const districts = await boundaries('districts')
             if (disposed) return
             instance.addSource('districts', { type: 'geojson', data: districts })
             instance.addLayer({
-              id: 'district-lines', type: 'line', source: 'districts', minzoom: districtZoom,
+              id: 'district-lines', type: 'line', source: 'districts', minzoom: explorer?.district ? 0 : districtZoom,
               paint: { 'line-color': '#a7b2c5', 'line-width': 0.9 },
             }, 'outlines')
+            if (explorer?.district) instance.addLayer({
+              id: 'district-focus', type: 'line', source: 'districts', filter: ['==','shapeID',explorer.district],
+              paint: { 'line-color': '#304db5', 'line-width': 1.8 },
+            }, 'analysed')
             instance.addLayer(labels('districts', districtZoom, 24), 'analysed')
           } catch {
             if (!disposed) setError('District boundaries could not be loaded.')
@@ -167,16 +198,16 @@ export default function PakistanMap({ scope, resetScope }: { scope: string; rese
       map.current?.remove()
       map.current = null
     }
-  }, [attempt, scope])
+  }, [attempt, scope, explorer?.rows, explorer?.district])
 
   return <>
-    <div className="profile-controls" role="group" aria-label="Visible locations">
+    {!explorer && <div className="profile-controls" role="group" aria-label="Visible locations">
       {(Object.keys(profiles) as (keyof Visibility)[]).map(key =>
         <label key={key}>
           <input type="checkbox" checked={visible[key]} onChange={() => setVisible(old => ({ ...old, [key]: !old[key] }))} />
           <span style={{ background: profiles[key].color }} />{profiles[key].name}
         </label>)}
-    </div>
+    </div>}
     <div className="map-inspection">
     <MapContainer>
     <div className="map-canvas" ref={container} />
@@ -185,7 +216,7 @@ export default function PakistanMap({ scope, resetScope }: { scope: string; rese
     {!status && <div className="map-tools" role="group" aria-label="Map controls">
       <button aria-label="Zoom in" title="Zoom in" onClick={() => map.current?.zoomIn({}, { controlZoom: true })}><Plus size={19} /></button>
       <button aria-label="Zoom out" title="Zoom out" onClick={() => map.current?.zoomOut({}, { controlZoom: true })}><Minus size={19} /></button>
-      <button aria-label="Reset to Pakistan" title="Reset to Pakistan" onClick={() => { select(undefined); if (scope === 'PAK') reset.current(); else resetScope() }}><Maximize size={17} /></button>
+      <button aria-label={explorer ? 'Fit selected geography' : 'Reset to Pakistan'} title={explorer ? 'Fit selected geography' : 'Reset to Pakistan'} onClick={() => { select(undefined); if (explorer || scope === 'PAK') reset.current(); else resetScope() }}><Maximize size={17} /></button>
     </div>}
     {error ? <p className="map-message" role="alert">{error}
       <button onClick={() => setAttempt(n => n + 1)}>Try again</button></p>
@@ -198,9 +229,11 @@ export default function PakistanMap({ scope, resetScope }: { scope: string; rese
       }, { controlZoom: true }) : undefined} />}
     </div>
     <div className="map-key" aria-live="polite">
+      {explorer && <Legend view={explorer} grouped={grouped} />}
       {mode === 'areas' ? <span>Select a measured tile to inspect its location. Blank areas have no visible measurements.</span>
       : mode === 'loading' ? <span>Loading measured footprints…</span>
       : mode === 'failed' ? <span>Showing dots. Footprints unavailable. <button onClick={() => updateLayers.current?.refresh()}>Retry</button></span>
+      : explorer ? <span>{grouped ? 'Select a group to zoom in.' : 'Select a location to inspect it.'}</span>
       : grouped && visible.higher && visible.lower ? <>
         <span>Lower performance share</span>
         <div className="share-scale">{colors.map((color, i) =>

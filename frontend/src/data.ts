@@ -128,6 +128,7 @@ export async function centroids() {
       const lower = profile === 'Lower Network Performance'
       if (typeof id !== 'string' || seen.has(id) || typeof district !== 'string' || typeof reliability !== 'string'
           || typeof region !== 'string' || ![lng, lat, down, up, latency].every(Number.isFinite) || typeof eligible !== 'boolean'
+          || !levels.some(level => level === reliability) || eligible !== (reliability !== 'Very low')
           || (eligible ? !lower && profile !== 'Higher Network Performance' : profile !== null))
         throw Error('Invalid map location')
       seen.add(id)

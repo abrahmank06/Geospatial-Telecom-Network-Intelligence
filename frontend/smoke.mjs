@@ -198,6 +198,89 @@ async function checkMap() {
   console.log('All seven regional maps, KPIs, coverage, comparison, panning and national reset passed')
   console.log('National totals, visibility, expansion and individual markers passed')
 }
+async function explorerChecks() {
+  const source = JSON.parse(await readFile('../dashboard_export/2025Q1-v1/centroids.json', 'utf8')).rows
+  const expected = rows => [...[7,8,9].map(i => {
+    const a = rows.map(r => r[i]).sort((a,b)=>a-b)
+    return a.length ? ((a[Math.floor(a.length/2)] + a[Math.floor((a.length-1)/2)])/2).toFixed(2) : 'Unavailable'
+  }), rows.length.toLocaleString('en-US')]
+  const check = async rows => assert.deepEqual(await page.locator('.explorer dd').allTextContents(), expected(rows))
+  const layer = name => page.locator('.layer-switch').getByRole('button',{name,exact:true}).click()
+  const ready = () => page.getByLabel('Fit selected geography').waitFor()
+  const eligible = source.filter(r=>r[5])
+  await ready()
+  await check(eligible)
+  const bands = await page.locator('.metric-bands').innerText()
+  const expectedBands = i => {
+    const values = eligible.map(r=>r[i]).sort((a,b)=>a-b)
+    return [1,2,3,4].map(n=>{
+      const pos = (values.length-1)*n/5
+      return (values[Math.floor(pos)]*(1-pos%1)+values[Math.ceil(pos)]*(pos%1)).toFixed(2)
+    })
+  }
+  for (const label of expectedBands(7)) assert(bands.includes(label))
+  const zoom = await page.evaluate(()=>Math.floor(window.testMap.getZoom()))
+  const groups = await page.evaluate(()=>window.testMap.queryRenderedFeatures({layers:['analysed']}).map(f=>f.properties))
+  assert.equal(groups.reduce((sum,p)=>sum+(p.point_count??1),0),eligible.length)
+  const largest = groups.sort((a,b)=>(b.point_count??1)-(a.point_count??1))[0]
+  const cell = 512*2**zoom/48
+  const members = eligible.filter(r=>[Math.floor((r[1]+180)/360*cell),
+    Math.floor((1-Math.asinh(Math.tan(r[2]*Math.PI/180))/Math.PI)/2*cell)].join(',')===largest.cluster_id)
+  assert.equal(members.length,largest.point_count)
+  assert.deepEqual(['down','up','latency'].map(k=>largest[k+'Value'].toFixed(2)),expected(members).slice(0,3))
+  assert.deepEqual(await page.locator('.layer-switch button').allTextContents(), ['Download','Upload','Latency','Profile'])
+  for (const name of ['Upload','Latency','Profile','Download']) {
+    await layer(name)
+    if (name==='Upload'||name==='Latency') {
+      const text = await page.locator('.metric-bands').innerText()
+      for (const label of expectedBands(name==='Upload'?8:9)) assert(text.includes(label))
+    }
+    await page.waitForFunction(name=>window.testMap.getPaintProperty('analysed','circle-color')[1]===name,
+      ({Upload:'up',Download:'down'})[name]??name.toLowerCase())
+  }
+  const filters = page.locator('.explorer-filters select')
+  for (const [i,levels] of [[0,null],[2,['Moderate','Higher']],[3,['Higher']]]) {
+    await filters.nth(2).selectOption(String(i))
+    await ready()
+    await check(source.filter(r=>!levels||levels.includes(r[10])))
+    assert.equal(await page.locator('.metric-bands').innerText(),bands)
+  }
+  const empty = data.find(d=>d.scope==='district'&&!d.reliability.Higher)
+  assert(empty)
+  await filters.nth(1).selectOption(empty.id)
+  await page.getByText(/No matching locations/).waitFor()
+  await check([])
+  await page.getByText('Reset filters').click()
+  await ready()
+  const punjab = data.find(r=>r.name==='Punjab')
+  await filters.first().selectOption(punjab.id)
+  await ready()
+  await check(eligible.filter(r=>r[4]===punjab.id))
+  const lahore = data.find(r=>r.name==='Lahore')
+  await page.locator('.district-scroll').getByRole('button',{name:'Lahore',exact:true}).click()
+  await ready()
+  const local = eligible.filter(r=>r[3]===lahore.id)
+  await check(local)
+  assert.equal(await page.locator('.metric-bands').innerText(),bands)
+  const counts = await page.locator('.histogram li').allTextContents()
+  assert.equal(counts.reduce((n,s)=>n+Number(s.split(' · ')[1].split(' ')[0].replaceAll(',','')),0),local.length)
+  await page.evaluate(center=>window.testMap.jumpTo({center,zoom:13}).getZoom(),local[0].slice(1,3))
+  await page.getByText(/Select a measured tile/).waitFor()
+  await layer('Latency')
+  await page.waitForFunction(()=>window.testMap.getPaintProperty('measured','fill-color')[1]==='latency' &&
+    window.testMap.queryRenderedFeatures({layers:['measured']}).length)
+  assert.equal(await page.evaluate(()=>window.testMap.getZoom()),13)
+  await page.evaluate(center=>window.testMap.jumpTo({center,zoom:11}).getZoom(),local[0].slice(1,3))
+  await page.waitForFunction(()=>window.testMap.loaded() && window.testMap.queryRenderedFeatures({layers:['analysed']}).length)
+  await page.locator('.maplibregl-canvas').click()
+  await page.locator('.location-panel').getByText('Technical details').waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('.location-panel').waitFor({state:'hidden'})
+  await page.locator('.individual summary').click()
+  await page.locator('.pager button').last().click()
+  assert.equal(await page.locator('.individual tbody th').first().innerText(),local[20][0])
+  console.log('Explorer medians, map groups, four layers, thresholds, district, empty state, histogram and paging passed')
+}
 let server
 try {
   await mkdir('screenshots', { recursive: true })
@@ -223,6 +306,8 @@ try {
     if (a !== b || a.features.length !== index[0].count) throw Error('Chunk load failed')
   })
   assert.equal(requests.filter(name => name.endsWith('.geojson')).length, 1)
+  await page.getByRole('link',{name:'Network Explorer'}).click()
+  await explorerChecks()
   requests.length = 0
   await page.goto('about:blank')
   await server.close()
@@ -259,6 +344,13 @@ try {
     await page.reload()
     await page.getByRole('heading', { name: title, exact: true }).waitFor()
     if (title === 'Overview') await verify()
+    else if (title === 'Network Explorer') {
+      await page.getByLabel('Fit selected geography').waitFor()
+      assert.deepEqual(requests.splice(0).sort(), ['centroids.json','manifest.json','overview.json','regions.geojson'])
+      await layout(1440,900,'explorer')
+      await layout(320,700,'explorer-mobile')
+      await layout(1440,900)
+    }
     else assert.equal(requests.length, 0)
   }
   await layout(768, 1024)

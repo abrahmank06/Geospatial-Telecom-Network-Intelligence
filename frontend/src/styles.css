@@ -131,6 +131,51 @@ h2, figcaption { font-size: 16px; letter-spacing: -.25px; font-weight: 600; padd
 .performance-tip strong { font-size: 14px; }
 .notice { @apply flex gap-2 text-muted; margin-top: 16px; font-size: 13px; line-height: 1.6; }
 .notice svg { flex-shrink: 0; margin-top: 2px; }
+.explorer-filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-top: 20px; }
+.explorer-filters label { @apply text-muted; display: grid; gap: 5px; font-weight: 500; font-size: 13px; }
+.explorer-filters select { margin: 0; min-width: 180px; color: var(--color-ink); scroll-margin-top: 90px; }
+.explorer-filters button, .pager button { @apply text-accent font-semibold; font-size: 14px; min-height: 40px; }
+.layer-switch { display:flex; gap: 6px; flex-wrap:wrap; padding: 0 18px 14px; }
+.layer-switch button { @apply text-muted font-medium rounded-md; font-size: 14px; padding: 10px 14px; }
+.layer-switch button:hover { background: var(--color-porcelain); }
+.layer-switch button[aria-pressed=true] { @apply text-white bg-accent; }
+.metric-bands { display: flex; flex-wrap: wrap; gap: 6px; font-variant-numeric: tabular-nums; }
+.metric-bands i { display: block; height: 7px; min-width: 44px; border-radius: 2px; margin-bottom: 3px; }
+.explorer-analysis { display:grid; gap:16px; grid-template-columns: minmax(0,1fr); }
+.explorer-plot { container-type: inline-size; }
+.explorer-plot > .panel { height:100%; }
+.histogram { @apply text-muted; padding: 0 20px 14px; font-size: 13px; }
+.histogram strong { color:var(--color-accent); }
+.histogram svg { width:100%; max-height:230px; font-size:11px; fill:var(--color-muted); margin: 8px auto; }
+.histogram summary { padding: 12px 0; }
+.district-scroll { max-height: 300px; }
+.district-scroll thead { position:sticky; top:0; background:white; }
+.district-scroll small { display:block; color:var(--color-muted); }
+.scroll-note { display:none; }
+@media(max-width:840px) {
+  .scroll-note { display:block; margin-top:6px; font-weight:500; }
+  .district-scroll table { min-width:620px; font-size:13px; }
+  .district-scroll th, .district-scroll td { padding:4px 9px; }
+  .district-scroll tr > :first-child { position:sticky; left:0; width:118px; max-width:118px; background:white; box-shadow:1px 0 var(--color-line); overflow-wrap:anywhere; }
+  .district-scroll thead { z-index:1; }
+}
+.individual { margin-top:18px; }
+.individual summary { padding:18px; font-weight:600; }
+.individual tr { height:42px; }
+.pager { display:flex; justify-content:center; align-items:center; gap:12px; font-size:13px; }
+.pager button:disabled { color:var(--color-muted); cursor:default; }
+@media(min-width:1360px) {
+  .explorer-analysis { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .district-scroll table { min-width:590px; font-size:13px; }
+  .district-scroll td, .district-scroll th { padding: 0 9px; }
+}
+@media(max-width:680px) {
+  .explorer-filters label { flex:1 1 200px; min-width:0; }
+  .explorer-filters select { min-width:0; width:100%; }
+  .layer-switch { padding-inline:10px; gap:3px; }
+  .layer-switch button { padding:10px 8px; font-size:13px; }
+  .explorer .stat { flex-wrap:wrap; gap:4px; }
+}
 .national-chart { position: relative; margin-top: 20px; }
 .national-chart label { position: absolute; right: 20px; top: 12px; font-size: 14px; }
 .distribution { @apply text-muted; padding: 0 22px 20px; font-size: 13px; }

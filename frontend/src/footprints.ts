@@ -1,12 +1,13 @@
 import type { Map as MapView, GeoJSONSource } from 'maplibre-gl'
 import { chunkIndex, districtFootprints, records, type centroids } from './data'
 import type { Visibility } from './performance'
+import { placeColors, type Scales } from './metrics'
 
 export type Place = Awaited<ReturnType<typeof centroids>>[number]
 export type Mode = 'dots' | 'loading' | 'areas' | 'failed'
 export const areaZoom = 12
 
-export function addFootprints(map: MapView, places: Map<string, Place>, palette: Record<keyof Visibility, { color: string }>, report: (mode: Mode) => void) {
+export function addFootprints(map: MapView, places: Map<string, Place>, palette: Record<keyof Visibility, { color: string }>, report: (mode: Mode) => void, scales?: Scales) {
   let current = 0
   let loaded = ''
   let removed = false
@@ -55,7 +56,8 @@ export function addFootprints(map: MapView, places: Map<string, Place>, palette:
         if (!key) throw Error('Missing footprint parent')
         const place = places.get(key)
         if (!place) return [] // Intersecting chunks can include neighbouring regions.
-        return { ...feature, properties: { ...feature.properties, key: place.id, profile: place.profile,
+        return { ...feature, properties: { ...feature.properties, key: place.id, category: place.profile,
+          ...(scales ? placeColors(place, scales) : {}),
           color: palette[place.profile].color } }
       }))
       loaded = ''
@@ -74,7 +76,7 @@ export function addFootprints(map: MapView, places: Map<string, Place>, palette:
     refresh,
     filter(next: Visibility) {
       visible = next
-      map.setFilter('measured', ['in', ['get', 'profile'], ['literal', Object.keys(next).filter(k => next[k as keyof Visibility])]])
+      map.setFilter('measured', ['in', ['get', 'category'], ['literal', Object.keys(next).filter(k => next[k as keyof Visibility])]])
       display(mode)
     },
     highlight(key: string) {

@@ -1,6 +1,7 @@
 import { Popup, type GeoJSONSource, type Map as MapView, type MapMouseEvent } from 'maplibre-gl'
 import type { FeatureCollection, Point } from 'geojson'
 import type { centroids } from './data'
+import { explorerPoints, metrics, unit, type ExplorerMap, type Metric } from './metrics'
 import { addFootprints, type Mode, type Place } from './footprints'
 export type Selection = { row: Place; district: string }
 
@@ -32,7 +33,10 @@ function breakdown(total: number, low: number) {
 }
 
 export function addPerformance(map: MapView, locations: Locations, names: Map<string, string>,
-  select: (item: Selection) => void, report: (mode: Mode) => void) {
+  select: (item: Selection) => void, report: (mode: Mode) => void, explorer?: ExplorerMap) {
+  let metric = explorer?.metric
+  const level = () => Math.min(individualZoom, Math.floor(map.getZoom()))
+  let lastZoom = level()
   const byKey = new Map(locations.map(row => [row.id, row]))
   const analysed = locations.filter(row => row.profile !== 'insufficient')
   const options = { cluster: true, clusterRadius: 24, clusterMaxZoom: individualZoom - 1 }
@@ -48,7 +52,9 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
   // Keep the optional grey layer out of the performance numerator and denominator.
   function addSource(id: 'analysed' | 'insufficient', rows: Locations) {
     const grey = id === 'insufficient'
-    map.addSource(id, {
+    map.addSource(id, explorer ? {
+      type: 'geojson', data: explorerPoints(locations, lastZoom, explorer.scales),
+    } : {
       type: 'geojson', data: points(rows), ...options,
       clusterProperties: { low: ['+', ['get', 'lower']] },
     })
@@ -57,7 +63,7 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['coalesce', ['get', 'point_count'], 1],
           1, 4, 2, 5, 25, 7, 100, 11, 500, 13, 2000, 17],
-        'circle-color': grey ? profiles.insufficient.color : [
+        'circle-color': metric ? ['get', metric] : grey ? profiles.insufficient.color : [
           'step', ['/', ['coalesce', ['get', 'low'], ['get', 'lower']], ['coalesce', ['get', 'point_count'], 1]],
           colors[0], 0.2, colors[1], 0.4, colors[2], 0.6, colors[3], 0.8, colors[4],
         ],
@@ -76,7 +82,22 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
     paint: { 'text-color': '#202638', 'text-halo-color': '#ffffff', 'text-halo-width': 1 },
   })
 
-  const tiles = addFootprints(map, byKey, profiles, report)
+  const tiles = addFootprints(map, byKey, profiles, report, explorer?.scales)
+  if (explorer) {
+    map.setPaintProperty('measured', 'fill-color', ['get', explorer.metric])
+    map.on('zoomend', () => {
+      if (lastZoom === level()) return
+      lastZoom = level()
+      void map.getSource<GeoJSONSource>('analysed')?.setData(explorerPoints(locations, lastZoom, explorer.scales))
+    })
+  }
+  function changeMetric(next: Metric) {
+    if (metric === next) return
+    clear()
+    metric = next
+    map.setPaintProperty('analysed', 'circle-color', ['get', next])
+    map.setPaintProperty('measured', 'fill-color', ['get', next])
+  }
   function inspect(event: MapMouseEvent) {
     const hit = map.queryRenderedFeatures(event.point, {
       layers: map.getLayer('insufficient') ? ['measured', 'analysed', 'insufficient'] : ['measured', 'analysed'],
@@ -90,6 +111,10 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
       const version = generation
       const source = map.getSource<GeoJSONSource>(hit.source)
       clear()
+      if (explorer) {
+        map.easeTo({ center, zoom: Math.min(10, level() + 2), duration: 300 }, { controlZoom: true })
+        return
+      }
       source?.getClusterExpansionZoom(p.cluster_id).then(zoom => {
         if (generation === version) map.easeTo({ center, zoom, duration: 320 }, { controlZoom: true })
       }).catch(clear)
@@ -105,7 +130,15 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
     selected = id
     let lines: string[]
     if (p.cluster) {
-      lines = hit.source === 'insufficient'
+      if (metric) {
+        lines = [p.point_count.toLocaleString('en-US') + ' locations']
+        if (metric === 'profile') {
+          if (p.eligible) lines.push(...breakdown(p.eligible, p.low))
+          if (p.eligible < p.point_count) lines.push((p.point_count - p.eligible) + ' insufficient')
+        } else if (metric === 'reliability') {
+          lines.push(p.eligible + ' meet Low or above (' + (100*p.eligible/p.point_count).toFixed(1) + '%)')
+        } else lines.push('Median ' + metrics[metric].toLowerCase() + '   ' + p[metric+'Value'].toFixed(2) + ' ' + unit(metric))
+      } else lines = hit.source === 'insufficient'
         ? [p.point_count.toLocaleString('en-US') + ' locations', 'Insufficient measurements']
         : breakdown(p.point_count, p.low)
       lines.push('Select to zoom in')
@@ -145,5 +178,5 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
       await map.getSource<GeoJSONSource>('analysed')?.setData(points(filtered))
     }
   }
-  return { ...tiles, filter }
+  return { ...tiles, filter, changeMetric }
 }
