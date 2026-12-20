@@ -17,6 +17,7 @@ type Location = Row & { quadkey: string; population: number | null; network_prof
   tests: number; devices_lower_bound: number; devices_upper_bound: number; measured_child_tiles: number
   zoom_level: number; pakistan_area_km2: number; population_valid_area_fraction: number | null }
 export type Child = Row & { source_quadkey: string; adaptive_key: string; population: number | null; district_id: string
+  tests:number
   d_hotspot_id: string | null; e_hotspot_id: string | null; parent_aware_status: string | null; parent_support: number | null }
 export type Hotspot = Row & {
   hotspot_id: string; centroid_lon: number; centroid_lat: number; original_measured_tiles: number
@@ -142,6 +143,7 @@ export function records<K extends keyof Tables>(name: K) {
           'child_concentration_ratio','median_anomaly_percentile','max_anomaly_percentile'].every(key=>Number.isFinite(row[key]))
     }
     if (name === 'children') return typeof row.source_quadkey === 'string' && typeof row.adaptive_key === 'string'
+      && count(row.tests) && typeof row.district_id==='string' && (row.d_hotspot_id===null || typeof row.d_hotspot_id==='string')
     return typeof row.quadkey === 'string' && (row.network_profile === null || typeof row.network_profile === 'string')
   })
 }
@@ -176,6 +178,26 @@ export async function centroids() {
 export async function districtNames() {
   const overview = await overviewRows()
   return new Map(overview.filter(row => row.scope === 'district').map(row => [row.id, row.name]))
+}
+
+export async function investigationRules() {
+  const asset=(await manifest()).assets.methodology
+  return request(asset.path, data=>{
+    if(!record(data) || !record(data.investigation) || !record(data.pareto)) throw Error('Missing methodology')
+    const info=data.investigation
+    function definitions(group:unknown) {
+      if(!record(group)) throw Error('Invalid tag group')
+      return Object.values(group).map(rule=>{
+        if(!record(rule) || typeof rule.column!=='string' || typeof rule.definition!=='string') throw Error('Invalid rule')
+        return {key:rule.column,definition:rule.definition}
+      })
+    }
+    if(![info.parents_population_cutoff,info.hotspots_population_cutoff,info.adverse_pct_cutoff].every(Number.isFinite)
+      || typeof data.pareto.mean!=='string') throw Error('Missing thresholds')
+    return {locations:definitions(info.parents),hotspots:definitions(info.hotspots),
+      locationCutoff:Number(info.parents_population_cutoff), hotspotCutoff:Number(info.hotspots_population_cutoff),
+      adverseCutoff:Number(info.adverse_pct_cutoff),mean:data.pareto.mean}
+  })
 }
 
 type Boundaries = FeatureCollection<Polygon | MultiPolygon, { shapeID: string; shapeName: string }>

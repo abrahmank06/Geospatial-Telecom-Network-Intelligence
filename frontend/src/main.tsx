@@ -17,7 +17,7 @@ const pages = [
   { path: '/network-explorer', title: 'Network Explorer', icon: MapPinned, description: 'Explore download speed, upload speed and latency at measured locations.' },
   { path: '/hotspots', title: 'Performance Hotspots', icon: RadioTower, description: 'Find areas where nearby locations show lower network performance.' },
   { path: '/anomalies', title: 'Unusual Performance', icon: Activity, description: 'See which locations stand out and why.' },
-  { path: '/investigations', title: 'Areas to Investigate', icon: ScanSearch, description: 'Compare the reasons locations and hotspots deserve a closer look.' },
+  { path: '/investigations', title: 'Investment Opportunities', icon: ScanSearch, description: 'Find areas to assess for network upgrades. Costs, capacity and financial returns still need local review.' },
   { path: '/methodology', title: 'About the Analysis', icon: BookOpen, description: 'Learn how the measurements were collected, how results were compared and where evidence is limited.' },
 ]
 
@@ -25,6 +25,7 @@ const PakistanMap = lazy(() => import('./PakistanMap'))
 const Explorer = lazy(() => import('./Explorer'))
 const Hotspots = lazy(() => import('./Hotspots'))
 const Anomalies = lazy(() => import('./UnusualPerformance'))
+const Investigations = lazy(() => import('./Investigations'))
 
 function OverviewPage() {
   const [rows, setRows] = useState<Overview[]>()
@@ -138,6 +139,7 @@ function AppShell() {
             {page.path === '/network-explorer' && <Suspense fallback={<Loading />}><Explorer /></Suspense>}
             {page.path === '/hotspots' && <Suspense fallback={<Loading />}><Hotspots /></Suspense>}
             {page.path === '/anomalies' && <Suspense fallback={<Loading />}><Anomalies /></Suspense>}
+            {page.path === '/investigations' && <Suspense fallback={<Loading />}><Investigations /></Suspense>}
           </>} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
