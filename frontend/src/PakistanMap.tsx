@@ -48,7 +48,9 @@ function Legend({ view, grouped }: { view: ExplorerMap; grouped: boolean }) {
     <span>Fixed national bands. {grouped ? 'Groups show medians. Larger circles include more locations.' : 'Each colour represents one location’s measurement.'}</span></>
 }
 
-export default function PakistanMap({ scope, resetScope, explorer, hotspots }: { scope: string; resetScope: () => void; explorer?: ExplorerMap; hotspots?: HotspotView }) {
+export type MapOverlay = { district: string; attach: (map: Map) => void; legend: React.ReactNode }
+export default function PakistanMap({ scope, resetScope, explorer, hotspots, overlay }: { scope: string; resetScope: () => void; explorer?: ExplorerMap; hotspots?: HotspotView; overlay?: MapOverlay }) {
+  const district = overlay?.district || explorer?.district
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
   const reset = useRef<() => void>(() => {})
@@ -105,8 +107,8 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots }: {
     async function start() {
       const [regions, all, names] = await Promise.all([boundaries('regions'), hotspots ? [] : centroids(), hotspots ? new globalThis.Map<string,string>() : districtNames()])
       const locations = explorer?.rows ?? (scope === 'PAK' ? all : all.filter(place => place.region === scope))
-      const extent = explorer?.district ? await boundaries('districts') : regions
-      const focus = explorer?.district || scope
+      const extent = district ? await boundaries('districts') : regions
+      const focus = district || scope
       if (disposed) return
       const bounds = new LngLatBounds()
       for (const { geometry, properties } of extent.features) {
@@ -166,7 +168,8 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots }: {
       })
       instance.on('load', () => {
         if (disposed) return
-        if (hotspots) focusHotspot.current = addHotspots(instance, hotspots)
+        if (overlay) overlay.attach(instance)
+        else if (hotspots) focusHotspot.current = addHotspots(instance, hotspots)
         else updateLayers.current = addPerformance(instance, locations, names, item => {
           select(item)
           instance.easeTo({ center: [item.row.lng, item.row.lat], duration: 200 }, { controlZoom: true })
@@ -176,18 +179,18 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots }: {
           const zoom = instance.getZoom()
           setGrouped(zoom < individualZoom)
           element.dataset.zoom = String(zoom)
-          if ((zoom < districtZoom && !explorer?.district) || districtRequested) return
+          if ((zoom < districtZoom && !district) || districtRequested) return
           districtRequested = true
           try {
             const districts = await boundaries('districts')
             if (disposed) return
             instance.addSource('districts', { type: 'geojson', data: districts })
             instance.addLayer({
-              id: 'district-lines', type: 'line', source: 'districts', minzoom: explorer?.district ? 0 : districtZoom,
+              id: 'district-lines', type: 'line', source: 'districts', minzoom: district ? 0 : districtZoom,
               paint: { 'line-color': '#a7b2c5', 'line-width': 0.9 },
             }, 'outlines')
-            if (explorer?.district) instance.addLayer({
-              id: 'district-focus', type: 'line', source: 'districts', filter: ['==','shapeID',explorer.district],
+            if (district) instance.addLayer({
+              id: 'district-focus', type: 'line', source: 'districts', filter: ['==','shapeID',district],
               paint: { 'line-color': '#304db5', 'line-width': 1.8 },
             }, 'analysed')
             instance.addLayer(labels('districts', districtZoom, 24), 'analysed')
@@ -211,10 +214,10 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots }: {
       map.current?.remove()
       map.current = null
     }
-  }, [attempt, scope, explorer?.rows, explorer?.district, hotspots?.rows])
+  }, [attempt, scope, explorer?.rows, district, hotspots?.rows, overlay?.attach])
 
   return <>
-    {!explorer && !hotspots && <div className="profile-controls" role="group" aria-label="Visible locations">
+    {!explorer && !hotspots && !overlay && <div className="profile-controls" role="group" aria-label="Visible locations">
       {(Object.keys(profiles) as (keyof Visibility)[]).map(key =>
         <label key={key}>
           <input type="checkbox" checked={visible[key]} onChange={() => setVisible(old => ({ ...old, [key]: !old[key] }))} />
@@ -229,7 +232,12 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots }: {
     {!status && <div className="map-tools" role="group" aria-label="Map controls">
       <button aria-label="Zoom in" title="Zoom in" onClick={() => map.current?.zoomIn({}, { controlZoom: true })}><Plus size={19} /></button>
       <button aria-label="Zoom out" title="Zoom out" onClick={() => map.current?.zoomOut({}, { controlZoom: true })}><Minus size={19} /></button>
-      <button aria-label={explorer ? 'Fit selected geography' : 'Reset to Pakistan'} title={explorer ? 'Fit selected geography' : 'Reset to Pakistan'} onClick={() => { select(undefined); if (hotspots?.selected) resetScope(); else if (explorer || scope === 'PAK') reset.current(); else resetScope() }}><Maximize size={17} /></button>
+      <button aria-label={explorer || overlay ? 'Fit selected geography' : 'Reset to Pakistan'} title={explorer || overlay ? 'Fit selected geography' : 'Reset to Pakistan'} onClick={() => {
+        select(undefined)
+        if (overlay) resetScope()
+        if (hotspots?.selected || (!overlay && !explorer && scope !== 'PAK')) resetScope()
+        else reset.current()
+      }}><Maximize size={17} /></button>
     </div>}
     {error ? <p className="map-message" role="alert">{error}
       <button onClick={() => setAttempt(n => n + 1)}>Try again</button></p>
@@ -243,7 +251,7 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots }: {
     </div>
     <div className="map-key" aria-live="polite">
       {explorer && <Legend view={explorer} grouped={grouped} />}
-      {hotspots ? hotspots.geometry ? <span>Blue tiles show the measured footprint of {hotspots.selected?.hotspot_id}. Gaps are outside this hotspot.</span>
+      {overlay ? overlay.legend : hotspots ? hotspots.geometry ? <span>Blue tiles show the measured footprint of {hotspots.selected?.hotspot_id}. Gaps are outside this hotspot.</span>
         : <><span>● 10 or more locations { !hotspots.excludeLimited && '　○ Fewer than 10' }</span>
           <span>Each circle is one hotspot. Zoom in to separate nearby markers.</span></>
       : mode === 'areas' ? <span>Select a measured tile to inspect its location. Blank areas have no visible measurements.</span>

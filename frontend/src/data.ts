@@ -117,6 +117,11 @@ export async function overview() {
 export function records<K extends keyof Tables>(name: K) {
   return rows<Tables[K]>(name, row => {
     if (name === 'evidence') return typeof row.quadkey === 'string'
+      && (row.anomaly_type === null || ['Adverse','Favourable','Mixed'].some(type=>row.anomaly_type===type))
+      && row.anomaly_flag === (row.anomaly_type !== null) && row.adverse_anomaly === (row.anomaly_type === 'Adverse')
+      && [row.ifa_percentile,row.ifa_anomaly_score,row.d_member_child_fraction,row.e_member_child_fraction,
+        row.tag_download_adverse_percentile,row.tag_upload_adverse_percentile,row.tag_latency_adverse_percentile].every(Number.isFinite)
+      && (row.ifc_percentile === null || Number.isFinite(row.ifc_percentile))
     if (name === 'D_sensitivity' || name === 'E_sensitivity') return typeof row.experiment === 'string'
       && count(row.hotspots) && [row.child_membership_jaccard,row.footprint_jaccard].every(Number.isFinite)
     if (name === 'd_stability') return typeof row.hotspot_id === 'string'

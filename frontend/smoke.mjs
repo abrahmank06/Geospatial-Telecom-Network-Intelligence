@@ -361,6 +361,79 @@ async function hotspotChecks() {
   requests.length=0
   console.log('Hotspots D and E, exposure, warnings, cross-district selection and sensitivity passed')
 }
+async function anomalyChecks() {
+  const root = page.locator('.unusual')
+  const plot=root.locator('.anomaly-scatter:has(canvas)')
+  await plot.waitFor()
+  await root.getByLabel('Fit selected geography').waitFor()
+  const totals=()=>root.locator('.stat strong').allTextContents()
+  assert.deepEqual(await totals(),['734','291','329','114'])
+  assert.equal(await root.locator('.heat tbody tr').count(),117)
+  assert.equal(await root.locator('.box-row').count(),12)
+  assert.deepEqual(await root.locator('.boxes > div:first-child .box-row strong').allTextContents(),['11.71','57.07','40.34','23.15'])
+  assert((await root.locator('.overlap').innerText()).includes('126 inside'))
+  assert.equal(await page.evaluate(()=>window.testPlot.getOption().series[0].data.length),13928)
+  const detail=root.locator('.anomaly-detail')
+  const query=root.getByRole('searchbox')
+  async function find(id) {
+    await query.fill(id)
+    await root.locator('tbody button').filter({hasText:id}).click()
+    await detail.waitFor()
+    await page.waitForFunction(id=>window.testMap.getFilter('linked')[2]===id,id)
+  }
+  await find('12303133111101')
+  await detail.getByText(/Jhal Magsi result changes/).waitFor()
+  await detail.getByRole('combobox').selectOption('local')
+  await detail.getByText(/other analysed locations within 3 km/).waitFor()
+  await detail.getByText('Technical evidence').click()
+  await detail.getByText(/IF-A score/).waitFor()
+  await page.keyboard.press('Escape')
+  await find('12312100332313')
+  await detail.getByText('Local comparison unavailable.').waitFor()
+  await detail.getByRole('button',{name:'Close'}).click()
+  await query.fill('')
+  const pixel=await page.evaluate(()=>{
+    const chart=window.testPlot
+    const point=chart.getOption().series[2].data.sort((a,b)=>b.value[0]-a.value[0])[0]
+    const [x,y]=chart.convertToPixel({seriesIndex:2},point.value.slice(0,2))
+    return {x,y}
+  })
+  await plot.click({position:pixel})
+  await detail.waitFor()
+  await page.waitForFunction(()=>window.testMap.loaded()&&!window.testMap.isMoving()&&window.testMap.queryRenderedFeatures({layers:['linked']}).length)
+  await root.locator('.anomaly-map').screenshot({path:'screenshots/unusual-detail.png'})
+  await detail.getByRole('button',{name:'Close'}).click()
+  await root.locator('.maplibregl-canvas').click()
+  await detail.waitFor()
+  await page.waitForFunction(()=>window.testPlot.getOption().series.at(-1).data.length===1)
+  await root.getByLabel('Fit selected geography').click()
+  await detail.waitFor({state:'hidden'})
+  await page.waitForFunction(()=>window.testMap.loaded() && !window.testMap.isMoving()
+    && window.testMap.getFilter('linked')[2]===''
+    && !window.testMap.queryRenderedFeatures({layers:['linked']}).length
+    && !window.testPlot.getOption().series.at(-1).data.length)
+  await root.locator('.map-canvas[data-full-extent="true"]').waitFor()
+  await root.getByLabel('Horizontal').selectOption('latency')
+  await page.waitForFunction(()=>window.testPlot.getOption().xAxis[0].name.includes('Latency'))
+  await root.getByLabel(/Size unusual/).check()
+  await page.waitForFunction(()=>window.testPlot.getOption().series[2].data.some(p=>p.symbolSize!==9))
+  await root.locator('.stat').nth(1).click()
+  await root.getByLabel('Fit selected geography').waitFor()
+  assert.equal(await root.locator('.composition-row').count(),1)
+  const filters=root.locator('.explorer-filters select')
+  await filters.nth(1).selectOption(data.find(r=>r.name==='Lahore').id)
+  await root.getByLabel('Fit selected geography').waitFor()
+  await root.getByLabel('Primary hotspot areas').check()
+  await page.waitForFunction(()=>window.testMap.loaded()&&window.testMap.queryRenderedFeatures({layers:['primary-areas']}).length)
+  await root.getByLabel('Primary hotspot areas').uncheck()
+  await root.getByLabel('Primary hotspot areas').check()
+  await page.waitForFunction(()=>window.testMap.getLayoutProperty('primary-areas','visibility')==='visible')
+  await root.getByText('Reset filters').click()
+  await filters.nth(1).selectOption(data.find(r=>r.scope==='district'&&!r.eligible).id)
+  await root.getByText(/No locations had enough/).waitFor()
+  assert.deepEqual(await totals(),['0','0','0','0'])
+  console.log('Unusual categories, scatter and map links, local context, Jhal Magsi, overlay and empty district passed')
+}
 let server
 try {
   await mkdir('screenshots', { recursive: true })
@@ -369,6 +442,7 @@ try {
     plugins: [{
       name: 'smoke-map-access', enforce: 'pre',
       transform(code, id) {
+        if (id.endsWith('/AnomalyScatter.tsx')) return code.replace(/chart\.current\s*=\s*plot\b/,'chart.current=window.testPlot=plot')
         if (id.endsWith('/PakistanMap.tsx')) return code.replace('map.current = instance', 'map.current = window.testMap = instance')
       },
     }],
@@ -421,6 +495,8 @@ try {
   await page.waitForFunction(()=>window.testMap.loaded() && window.testMap.queryRenderedFeatures({layers:['member-tiles']}).length>0)
   assert.equal(await page.evaluate(()=>new Set(window.testMap.queryRenderedFeatures({layers:['member-tiles']}).map(f=>f.properties.source_quadkey)).size),18)
   console.log('Individual hotspot markers, limited support filter, selection and polygons passed')
+  await page.getByRole('link',{name:'Unusual Performance'}).click()
+  await anomalyChecks()
   requests.length = 0
   await page.goto('about:blank')
   await server.close()
@@ -453,6 +529,10 @@ try {
     await page.getByRole('link', { name: title, exact: true }).click()
     await page.getByRole('heading', { name: title, exact: true }).waitFor()
     if (title === 'Overview') await verify()
+    else if (title === 'Unusual Performance') {
+      await page.locator('.unusual .anomaly-scatter:has(canvas)').waitFor()
+      requests.length=0
+    }
     else if (title === 'Performance Hotspots') {
       await page.getByLabel('Zoom in',{exact:true}).waitFor()
       requests.length=0
@@ -462,6 +542,15 @@ try {
     await page.getByRole('heading', { name: title, exact: true }).waitFor()
     if (title === 'Overview') await verify()
     else if (title === 'Performance Hotspots') await hotspotChecks()
+    else if (title === 'Unusual Performance') {
+      await page.locator('.unusual .anomaly-scatter:has(canvas)').waitFor()
+      await page.getByLabel('Fit selected geography').waitFor()
+      assert.deepEqual(requests.splice(0).sort(),['centroids.json','evidence.json','manifest.json','overview.json','regions.geojson'])
+      await layout(1440,900,'unusual')
+      await layout(320,700,'unusual-mobile')
+      assert(await page.locator('.heat').evaluate(el=>el.scrollWidth<=el.clientWidth))
+      await layout(1440,900)
+    }
     else if (title === 'Network Explorer') {
       await page.getByLabel('Fit selected geography').waitFor()
       assert.deepEqual(requests.splice(0).sort(), ['centroids.json','manifest.json','overview.json','regions.geojson'])
