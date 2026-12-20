@@ -5,7 +5,7 @@ const cache = new Map<string, Promise<unknown>>()
 
 type Row = Record<string, unknown>
 type Asset = { path: string; count: number }
-type Manifest = { assets: Record<string, Asset>; period: string; chunk_index: string }
+type Manifest = { snapshot:string; validation:string; assets: Record<string, Asset>; period: string; chunk_index: string }
 export const levels = ['Very low', 'Low', 'Moderate', 'Higher'] as const
 export type Overview = { scope: string; id: string; name: string; eligible: number; lower: number; primary_count: number
   adverse: number; population: number | null; eligible_population: number | null; national_population: number | null
@@ -65,7 +65,7 @@ function request<T>(path: string, parse: (data: unknown) => T): Promise<T> {
 export function manifest() {
   return request('manifest.json', (data): Manifest => {
     if (!record(data) || data.snapshot !== __SNAPSHOT__ || data.period !== '2025Q1' ||
-        data.schema_version !== '1.0.0' || !record(data.assets) ||
+        data.schema_version !== '1.0.0' || typeof data.validation!=='string' || !record(data.assets) ||
         !Object.values(data.assets).every(validAsset) || !validAsset(data.assets.overview) ||
         !validAsset(data.assets.chunk_index) || data.chunk_index !== data.assets.chunk_index.path)
       throw Error('Invalid release')
@@ -180,7 +180,7 @@ export async function districtNames() {
   return new Map(overview.filter(row => row.scope === 'district').map(row => [row.id, row.name]))
 }
 
-export async function investigationRules() {
+export async function methodology() {
   const asset=(await manifest()).assets.methodology
   return request(asset.path, data=>{
     if(!record(data) || !record(data.investigation) || !record(data.pareto)) throw Error('Missing methodology')
@@ -194,7 +194,26 @@ export async function investigationRules() {
     }
     if(![info.parents_population_cutoff,info.hotspots_population_cutoff,info.adverse_pct_cutoff].every(Number.isFinite)
       || typeof data.pareto.mean!=='string') throw Error('Missing thresholds')
-    return {locations:definitions(info.parents),hotspots:definitions(info.hotspots),
+    if(data.snapshot!==__SNAPSHOT__ || data.period!=='2025Q1' || !Array.isArray(data.sources) ||
+      data.sources.length!==3 || !data.sources.every(s=>typeof s==='string') ||
+      !record(data.models)|| !record(data.reliability)||!record(data.validation)||!record(data.validation.stage1))
+      throw Error('Incomplete methodology')
+    const {KMeans,D,E,IF}=data.models
+    const minima=data.reliability.minimum_tests_and_device_upper_bound
+    const audit=data.validation.stage1
+    if(!record(minima)||!record(KMeans)||!record(D)||!record(E)||!record(IF)||!record(IF.forest_parameters)
+      ||!count(audit.PASS)||!count(audit.WARN)||typeof KMeans.silhouette!=='number'||!Number.isFinite(KMeans.silhouette)
+      ||![KMeans.k,D.epsilon_km,D.min_distinct_parents,E.min_cluster_size,E.min_samples,IF.forest_parameters.n_estimators].every(count))
+      throw Error('Invalid analysis settings')
+    const confidence=levels.slice(1).map(level=>{
+      const pair=minima[level]
+      if(!Array.isArray(pair)||pair.length!==2||!pair.every(count))throw Error('Invalid confidence thresholds')
+      return {level,tests:pair[0],devices:pair[1]}
+    })
+    return {sources:data.sources as string[],confidence,passes:audit.PASS,warnings:audit.WARN,
+      silhouette:KMeans.silhouette,k:Number(KMeans.k),radius:Number(D.epsilon_km),support:Number(D.min_distinct_parents),
+      size:Number(E.min_cluster_size),samples:Number(E.min_samples),trees:Number(IF.forest_parameters.n_estimators),
+      locations:definitions(info.parents),hotspots:definitions(info.hotspots),
       locationCutoff:Number(info.parents_population_cutoff), hotspotCutoff:Number(info.hotspots_population_cutoff),
       adverseCutoff:Number(info.adverse_pct_cutoff),mean:data.pareto.mean}
   })

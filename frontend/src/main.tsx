@@ -26,6 +26,7 @@ const Explorer = lazy(() => import('./Explorer'))
 const Hotspots = lazy(() => import('./Hotspots'))
 const Anomalies = lazy(() => import('./UnusualPerformance'))
 const Investigations = lazy(() => import('./Investigations'))
+const Methodology = lazy(() => import('./Methodology'))
 
 function OverviewPage() {
   const [rows, setRows] = useState<Overview[]>()
@@ -140,6 +141,7 @@ function AppShell() {
             {page.path === '/hotspots' && <Suspense fallback={<Loading />}><Hotspots /></Suspense>}
             {page.path === '/anomalies' && <Suspense fallback={<Loading />}><Anomalies /></Suspense>}
             {page.path === '/investigations' && <Suspense fallback={<Loading />}><Investigations /></Suspense>}
+            {page.path === '/methodology' && <Suspense fallback={<Loading />}><Methodology /></Suspense>}
           </>} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

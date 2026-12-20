@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import {useLoad} from './useLoad'
+import { useState } from 'react'
 import { records, type Hotspot } from './data'
 import { members, support, type Catalogue } from './hotspotMap'
 import { Notice, warnings } from './ui'
@@ -9,21 +10,6 @@ export const residents = (v:number|null) => v === null ? 'Unavailable' : number(
 const pct = (v:number) => (100*v).toFixed(1)+'%'
 const tags = {
   ...reasons, tag_adverse_concentration:'A high share of locations showed unusually poor performance',
-}
-
-export function useLoad<T>(load: () => Promise<T>) {
-  const [result,setResult] = useState<T>()
-  const [failed,setFailed] = useState(false)
-  const [attempt,retry] = useState(0)
-  useEffect(()=>{
-    let active=true
-    setFailed(false)
-    setResult(undefined)
-    load().then(value=>{if(active) setResult(value)}).catch(()=>{if(active) setFailed(true)})
-    return ()=>{active=false}
-  },[load,attempt])
-  return {result, pending:failed ? <p className="status" role="alert">Data unavailable.
-    <button onClick={()=>{setFailed(false);retry(attempt+1)}}>Try again</button></p> : <p role="status" className="status">Loading…</p>}
 }
 
 function Evidence({ h, primary }: { h:Hotspot; primary:boolean }) {

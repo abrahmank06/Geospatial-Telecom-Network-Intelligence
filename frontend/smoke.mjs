@@ -16,7 +16,7 @@ page.on('request', request => {
 })
 const data = JSON.parse(await readFile('../dashboard_export/2025Q1-v1/overview.json', 'utf8'))
 const row = data.find(item => item.id === 'PAK')
-async function verify() {
+async function verify(cached=false) {
   await page.waitForSelector('dd')
   assert.equal(await page.getByText('Key insights').count(),0)
   assert.equal(await page.locator('.regional-bars button').count(),8)
@@ -25,7 +25,7 @@ async function verify() {
     row.eligible.toLocaleString('en-US'), (100 * row.lower / row.eligible).toFixed(1) + '%', String(row.primary_count), String(row.adverse),
   ])
   await page.getByLabel('Zoom in', { exact: true }).waitFor()
-  assert.deepEqual(requests.splice(0).sort(), ['centroids.json', 'manifest.json', 'overview.json', 'regions.geojson'])
+  assert.deepEqual(requests.splice(0).sort(), cached ? [] : ['centroids.json', 'manifest.json', 'overview.json', 'regions.geojson'])
 }
 async function layout(width, height, file) {
   await page.setViewportSize({ width, height })
@@ -38,6 +38,40 @@ async function layout(width, height, file) {
   await page.waitForSelector('.map-canvas[data-full-extent="true"]')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   if (file) await page.screenshot({ path: 'screenshots/' + file + '.png', fullPage: true })
+}
+async function methodologyChecks() {
+  const root=page.locator('.method-page')
+  await root.waitFor()
+  assert.deepEqual(requests.splice(0).sort(),['manifest.json','methodology.json','overview.json','regions.geojson'])
+  const shares=async()=>root.locator('.method-ring strong').allTextContents()
+  assert.deepEqual(await shares(),['36.87%','1.22%'])
+  await root.getByText('All measured locations',{exact:true}).click()
+  assert.deepEqual(await shares(),['40.86%','1.78%'])
+  await root.getByText('Analysed locations',{exact:true}).click()
+  await root.locator('.method-map button').first().click()
+  assert.equal(await root.locator('.method-map button[aria-pressed=true]').count(),1)
+  await root.locator('.method-map button').first().click()
+  await root.getByText('Check confidence',{exact:true}).click()
+  assert.match(await root.locator('.step-caption').innerText(),/13,540/)
+  await root.getByText('Compare original and grouped tiles').click()
+  await root.locator('.tile-example').waitFor()
+  assert.equal(await root.locator('.tile-map span').count(),32)
+  assert.deepEqual(requests.splice(0),['children.json'])
+  await root.getByText('Trace primary hotspots').click()
+  await root.getByText('7 investment candidates',{exact:true}).waitFor()
+  for(const width of [1440,768,320]){
+    await page.setViewportSize({width,height:900})
+    await page.evaluate(()=>document.fonts.ready)
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.evaluate(()=>window.scrollTo(0,0))
+    if(width!==768)await page.screenshot({path:'screenshots/methodology'+(width===320?'-mobile':'')+'.png',fullPage:true})
+  }
+  await root.getByText('Trace individual locations').click()
+  await root.getByText('187 investment candidates',{exact:true}).waitFor()
+  await root.getByText('Model details').first().click()
+  assert.match(await root.locator('details[open]').innerText(),/0.290/)
+  await page.setViewportSize({width:1440,height:900})
+  requests.length=0
 }
 async function checkChart(file) {
   const chart = page.locator('.national-chart')
@@ -528,7 +562,11 @@ try {
   for (const title of [...links.slice(1), links[0]]) {
     await page.getByRole('link', { name: title, exact: true }).click()
     await page.getByRole('heading', { name: title, exact: true }).waitFor()
-    if (title === 'Overview') await verify()
+    if (title === 'Overview') await verify(true)
+    else if (title === 'About the Analysis') {
+      await page.locator('.method-page').waitFor()
+      requests.length=0
+    }
     else if (title === 'Investment Opportunities') {
       await page.getByLabel('Fit selected geography').waitFor()
       requests.length=0
@@ -546,6 +584,7 @@ try {
     await page.getByRole('heading', { name: title, exact: true }).waitFor()
     if (title === 'Overview') await verify()
     else if (title === 'Performance Hotspots') await hotspotChecks()
+    else if (title === 'About the Analysis') await methodologyChecks()
     else if (title === 'Investment Opportunities') {
       const root=page.locator('.investigations')
       await root.getByLabel('Fit selected geography').waitFor()

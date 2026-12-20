@@ -1,7 +1,7 @@
 import {useCallback,useMemo,useState} from 'react'
 import {MapPin,Users,Layers,ClipboardCheck} from 'lucide-react'
 import {Section,Statistic} from './ui'
-import {useLoad} from './HotspotEvidence'
+import {useLoad} from './useLoad'
 import {download,loadReview,matches,signature,has,fmt,categories,severityCutoff,type Category,type Review,type Mode,type Item} from './investigation'
 import {Shortlist} from './Shortlist'
 import {ReviewPlots} from './ReviewPlots'

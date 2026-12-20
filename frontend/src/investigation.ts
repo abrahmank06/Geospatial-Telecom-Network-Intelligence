@@ -1,4 +1,4 @@
-import { centroids, districtNames, investigationRules, overview, records } from './data'
+import { centroids, districtNames, methodology, overview, records } from './data'
 
 export type Mode = 'locations'|'hotspots'
 const names:Record<string,string> = {
@@ -90,7 +90,7 @@ async function hotspots(districts:Map<string,string>):Promise<Item[]> {
 }
 
 export async function loadReview(mode:Mode) {
-  const [places,regions,districts,rules]=await Promise.all([centroids(),overview(),districtNames(),investigationRules()])
+  const [places,regions,districts,rules]=await Promise.all([centroids(),overview(),districtNames(),methodology()])
   const parents=new Map(places.map(p=>[p.district,p.region]))
   const options=[...districts].map(([id,name])=>({id,name,region:parents.get(id)!})).sort((a,b)=>a.name.localeCompare(b.name))
   const reasons=rules[mode].map(rule=>({...rule,label:names[rule.key]}))
