@@ -2,7 +2,7 @@
 
 PakConnect maps mobile network performance across Pakistan for **Q1 2025**. It combines Ookla speed tests, WorldPop resident estimates and geoBoundaries administrative boundaries to identify places worth investigating. Each analysed area and hotspot can carry several tags explaining why it merits review.
 
-The [final notebook](notebooks/16_investigation_tagging.ipynb) contains the findings, maps, sensitivity analysis and validation results. The six-page React and TypeScript dashboard reads the verified local snapshot. See the [browser audit](frontend/STAGE_11.md) and [project status](PROJECT_STATUS.md).
+The [final notebook](notebooks/16_investigation_tagging.ipynb) contains the findings, maps, sensitivity analysis and validation results. The React and TypeScript app opens with a choice between the five dashboard views and a 12-slide presentation. Both use the verified local snapshot. See the [browser audit](frontend/STAGE_11.md) and [project status](PROJECT_STATUS.md).
 
 ## Explore the dashboard
 
@@ -18,12 +18,14 @@ Open the local address printed by Vite. See [frontend instructions](frontend/REA
 
 | Page | Question | Preview |
 | --- | --- | --- |
+| [Home](frontend/screenshots/landing.png) | Where should I start? | [Mobile view](frontend/screenshots/landing-mobile.png) |
+| Project Presentation | What did we study and how? | [Opening slide](frontend/screenshots/presentation.png) |
 | Overview | How much of Pakistan do the measurements represent? | [National summary](frontend/screenshots/desktop.png) |
 | Network Explorer | How do download, upload and delay vary by district? | [Map and distributions](frontend/screenshots/explorer.png) |
 | Performance Hotspots | Where do lower-performing measurements cluster? | [Measured tiles](frontend/screenshots/hotspot-tiles.png) |
 | Unusual Performance | Which areas stand out from the national sample? | [Anomaly comparison](frontend/screenshots/unusual.png) |
 | Investment Opportunities | Where should teams assess network upgrades? | [Shortlist and matrix](frontend/screenshots/investigations.png) |
-| About the Analysis | How do tests become screening results? | [Interactive walkthrough](frontend/screenshots/methodology.png) |
+| Method notes | How do tests become screening results? | [Interactive walkthrough](frontend/screenshots/methodology.png) |
 
 ### Reading the map
 

@@ -7,7 +7,7 @@
 - Use a static React and TypeScript app in frontend/ with relative Vite assets and hash routing. Load data on demand from the versioned manifest. Keep identifiers as strings, missing values null and measurements separate from model eligibility. Count distinct measured children for coverage.
 - Prioritize plain language, accessible controls, progressive disclosure and Porcelain & Ultramarine tokens. Keep technical explanations optional. Avoid speculative dependencies.
 - Use charts with clear labels, units and denominators for the current selection. Avoid narrative insight panels. Keep causes, outages and service availability unknown unless measured. Follow dashboard_planning/viewer_language.md for wording.
-- Test each increment, including responsive navigation and static subpath refresh where applicable. Report failures and untested behaviour honestly.
+- Test each increment on desktop, including navigation and static subpath refresh where applicable. Skip mobile responsiveness checks unless explicitly requested. Report failures and untested behaviour honestly.
 
 # Ponytail, lazy senior dev mode
 

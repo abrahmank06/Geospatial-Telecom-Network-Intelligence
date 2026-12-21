@@ -23,10 +23,29 @@ function asset(path: string) {
   return data
 }
 
+// A small display grid keeps the full tile table off the opening page.
+function openingMap() {
+  const entry=release.assets.children
+  const tiles=JSON.parse(asset(entry.path).toString())
+  const keys=new Set<string>()
+  const cells=new Map<number,number>()
+  let tests=0
+  for(const t of tiles){
+    if(!/^[0-3]{16}$/.test(t.source_quadkey)||keys.has(t.source_quadkey)||!Number.isSafeInteger(t.tests)
+      ||t.tests<0||![t.centroid_lon,t.centroid_lat].every(Number.isFinite))throw Error('Invalid opening map data')
+    keys.add(t.source_quadkey)
+    tests+=t.tests
+    const cell=Math.floor((t.centroid_lon-60)*10)*1000+Math.floor((38-t.centroid_lat)*10)
+    cells.set(cell,(cells.get(cell)??0)+1)
+  }
+  if(keys.size!==entry.count)throw Error('Incomplete opening map')
+  return {tests,cells:[...cells]}
+}
+
 export default defineConfig({
   base: './',
   publicDir: false,
-  define: { __SNAPSHOT__: JSON.stringify(version) },
+  define: { __SNAPSHOT__: JSON.stringify(version), __OPENING_MAP__: JSON.stringify(openingMap()) },
   plugins: [react(), tailwind(), {
     name: 'pakconnect-snapshot',
     configureServer(server) {

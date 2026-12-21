@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const engines={chrome:chromium,msedge:chromium,firefox,webkit}
 const server=await preview({base:'/pakconnect/',preview:{host:'127.0.0.1',port:0}})
 const base=server.resolvedUrls.local[0]
-const routes=['/','/network-explorer','/hotspots','/anomalies','/investigations','/methodology']
+const routes=['/overview','/network-explorer','/hotspots','/anomalies','/investigations','/methodology']
 const failures=[]
 async function audit(name){
   const engine=engines[name]
@@ -17,14 +17,24 @@ async function audit(name){
     page.on('pageerror',e=>failures.push(name+' '+e.message))
     page.on('response',r=>{if(r.status()>=400)failures.push(name+' '+r.status()+' '+r.url())})
     console.log(name,browser.version())
+    await page.goto(base)
+    await page.locator('.opening-stats').waitFor()
+    await page.getByRole('link',{name:'View presentation'}).click()
+    await page.locator('.deck article').waitFor()
+    await page.keyboard.press('End')
+    await page.locator('.deck-number').first().waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('.opening-stats').waitFor()
     for(const path of routes){
       const context=name+' '+path
       await page.goto(base+'#'+path)
+      const ready=page.locator(path==='/methodology'?'.method-map':'.map-canvas[data-full-extent=true], .map-message[role=alert]').first()
+      await ready.waitFor()
       await page.reload()
-      await page.locator(path==='/methodology'?'.method-map':'.map-canvas[data-full-extent=true], .map-message[role=alert]').first().waitFor()
+      await ready.waitFor()
       const title=await page.locator('h1').innerText()
       assert.equal(await page.title(),title+' · PakConnect')
-      assert.equal(await page.locator('.sidebar a[aria-current=page]').getAttribute('aria-label'),title)
+      if(path!=='/methodology')assert.equal(await page.locator('.sidebar a[aria-current=page]').getAttribute('aria-label'),title)
       const errors=await page.getByRole('alert').allTextContents()
       if(errors.length)failures.push(context+' '+errors)
       for(const [width,height] of [[1440,900],[1191,680],[1024,320],[901,420],[768,1024],[681,800],[568,320],[390,844],[320,640]]){
@@ -72,10 +82,11 @@ async function audit(name){
       await page.getByRole('dialog').waitFor({state:'hidden'})
       if(!await menu.evaluate(el=>document.activeElement===el))failures.push(context+' drawer focus')
       await menu.click()
-      const next=routes[(routes.indexOf(path)+1)%routes.length]
+      const next=routes.slice(0,-1)[routes.indexOf(path)+1]??'/overview'
       await page.locator('dialog a[href="#'+next+'"]').click()
       await page.waitForURL(base+'#'+next)
       await page.waitForFunction(()=>document.activeElement===document.querySelector('main'))
+      await page.locator('.map-canvas[data-full-extent=true]').first().waitFor()
       console.log(context,'checked')
     }
   }finally{await browser.close()}

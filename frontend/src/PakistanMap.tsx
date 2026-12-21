@@ -49,7 +49,7 @@ function Legend({ view, grouped }: { view: ExplorerMap; grouped: boolean }) {
 }
 
 export type MapOverlay = { district: string; attach: (map: Map) => void; legend: React.ReactNode }
-export default function PakistanMap({ scope, resetScope, explorer, hotspots, overlay }: { scope: string; resetScope: () => void; explorer?: ExplorerMap; hotspots?: HotspotView; overlay?: MapOverlay }) {
+export default function PakistanMap({ scope, resetScope, explorer, hotspots, overlay, onSettled }: { onSettled?: () => void; scope: string; resetScope: () => void; explorer?: ExplorerMap; hotspots?: HotspotView; overlay?: MapOverlay }) {
   const district = overlay?.district || explorer?.district
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<Map | null>(null)
@@ -57,6 +57,9 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots, ove
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState('Loading boundaries…')
   const [error, setError] = useState('')
+  useEffect(() => {
+    if (!status || error) onSettled?.()
+  }, [status, error, onSettled])
   const [grouped, setGrouped] = useState(true)
   const [edges,setEdges]=useState(true)
   const [mode, setMode] = useState<Mode>('dots')
