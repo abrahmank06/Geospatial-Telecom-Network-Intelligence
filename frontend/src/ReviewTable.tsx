@@ -14,7 +14,7 @@ export function Compare({rows,hot,ids,toggle,reasons}:Props){
   const chosen=ids.map(id=>rows.find(r=>r.id===id)!)
   return <Section title="Compare side by side">
     <p role="status">{ids.length} of 3 selected. {ids.length===3?'Remove a selection to add another.':'Choose dots, bubbles or results below.'}</p>
-    {!!chosen.length&&<><div className="comparison"><table><thead><tr><th>Measure</th>{chosen.map(r=><th key={r.id}>
+    {!!chosen.length&&<><div className="comparison" tabIndex={0} role="region" aria-label="Selected measurements"><table><thead><tr><th>Measure</th>{chosen.map(r=><th key={r.id}>
       <button onClick={()=>toggle(r.id)}>Remove {r.id} ×</button><br/>{r.name}</th>)}</tr></thead>
       <tbody><tr><th>Assessment</th>{chosen.map(r=><td key={r.id}>{categories[r.category].label}</td>)}</tr>{keys.map(k=>{
         const max=Math.max(...chosen.map(r=>r[k]??0))
@@ -55,7 +55,7 @@ export function Results({rows,hot,reasons,ids,toggle,save}:Props & {save:()=>voi
   const pages=Math.ceil(rows.length/12)
   return <Section title="Matching results">
     <div className="pager"><button onClick={save}>Download CSV ({fmt(rows.length)})</button></div>
-    <div className="comparison"><table><thead><tr><th>Compare</th><th>Assessment</th>
+    <div className="comparison" tabIndex={0} role="region" aria-label="Matching investment results"><table><thead><tr><th>Compare</th><th>Assessment</th>
       {(Object.keys(columns) as Key[]).map(k=><th key={k} aria-sort={key===k?asc?'ascending':'descending':'none'}>
         <button onClick={()=>{sort(k);direction(k===key?!asc:k==='name'||k==='id');go(0)}}>{columns[k]} {key===k?asc?'↑':'↓':'↕'}</button></th>)}
       <th>{hot?'Low / Moderate / Higher':'Confidence'}</th><th>Reasons</th></tr></thead>

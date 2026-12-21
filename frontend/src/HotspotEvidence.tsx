@@ -81,7 +81,7 @@ export function Sensitivity({ method }: { method: Catalogue }) {
   return <>
     <p>Each scenario compares its results to the saved {method} configuration. Overlap uses the Jaccard index, where 100% means identical sets.
       {method==='exploratory' && ' Settings list minimum cluster size, minimum samples and selection method.'}</p>
-    <div className="comparison" tabIndex={0}><table>
+    <div className="comparison" tabIndex={0} role="region" aria-label="Hotspot sensitivity scenarios"><table>
       <thead><tr><th>Scenario</th><th>Hotspots</th><th>Tile overlap</th><th>Footprint overlap</th></tr></thead>
       <tbody>{result.map(r=><tr key={r.experiment}><th scope="row">{r.experiment}</th><td>{r.hotspots}</td>
         <td>{pct(r.child_membership_jaccard)}</td><td>{pct(r.footprint_jaccard)}</td></tr>)}</tbody>

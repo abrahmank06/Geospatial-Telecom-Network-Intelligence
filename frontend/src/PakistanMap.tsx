@@ -139,7 +139,8 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots, ove
       instance.touchZoomRotate.disableRotation()
       instance.keyboard.disableRotation()
       instance.addControl(new ScaleControl({ maxWidth: 80 }), 'bottom-left')
-      instance.getCanvas().setAttribute('aria-label', 'Network performance in Pakistan. Use arrow keys to pan and plus or minus to zoom.')
+      const mapTitle=element.closest('section')?.querySelector('h2')?.textContent || 'Network performance in Pakistan'
+      instance.getCanvas().setAttribute('aria-label', mapTitle+'. Use arrow keys to pan and plus or minus to zoom.')
       reset.current = () => {
         const narrow = element.clientWidth < 500
         instance.fitBounds(bounds, {

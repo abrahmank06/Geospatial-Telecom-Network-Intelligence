@@ -90,7 +90,7 @@ function Dashboard({data,mode}:{data:Review;mode:Mode}){
       </Section>
       <Section title="Common combinations">
         <p>Each column counts one exact combination within your filters. Filled dots mark reasons present. A question mark means unknown. Select a column to isolate it.</p>
-        {!combos.length?<p>No confirmed or unknown reasons.</p>:<div className="upset">
+        {!combos.length?<p>No confirmed or unknown reasons.</p>:<div className="upset" role="region" aria-label="Reason combinations" tabIndex={0}>
           <div><b>Top {combos.length} patterns</b>{reasons.map(x=><span key={x.key}>{x.label}</span>)}</div>
           {combos.map(([code,n])=><button key={code} title={describe(code)} aria-label={fmt(n)+' · '+describe(code)} aria-pressed={exact===code} onClick={()=>{clear();setExact(exact===code?'':code)}}>
             <b>{fmt(n)}<i style={{height:100*n/combos[0][1]+'px'}}/></b>
@@ -110,7 +110,7 @@ function Dashboard({data,mode}:{data:Review;mode:Mode}){
 
       <Section title="Reasons by district">
         <p>Darker cells show a larger share of matching {mode} in that district. Select a district to focus. {hot&&'A hotspot can touch several districts. District totals overlap.'}</p>
-        <div className="district-grid"><table><thead><tr><th>District</th><th>Matches</th>{reasons.map(x=><th key={x.key}>{x.label}</th>)}</tr></thead>
+        <div className="district-grid" role="region" aria-label="Reasons by district" tabIndex={0}><table><thead><tr><th>District</th><th>Matches</th>{reasons.map(x=><th key={x.key}>{x.label}</th>)}</tr></thead>
         <tbody>{districts.map(d=>{
           const group=byDistrict.get(d.id)
           if(!group||district&&district!==d.id)return null

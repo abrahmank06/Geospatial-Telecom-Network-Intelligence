@@ -34,7 +34,7 @@ export function PerformanceRanges({rows,national,area,local}:{
 }) {
   if (!rows.length) return null
   return <div className="range-chart"><ChartContainer title={'Typical speeds and delay · '+area}>
-    <div className="range-key"><span>Middle 50% of locations</span><span>Median</span>{local && <span>Pakistan median</span>}</div>
+    <div className="range-key"><span>25th–75th percentile</span><span>Median</span>{local && <span>Pakistan median</span>}</div>
     <div className="range-grid">{numeric.map(k=>{
       const values=sortedValues(rows,k)
       const [low,mid,high]=[0.25,0.5,0.75].map(p=>quantile(values,p))
@@ -42,13 +42,13 @@ export function PerformanceRanges({rows,national,area,local}:{
       const scale=Math.max(high,reference,1)*1.1
       const position=(v:number)=>100*v/scale+'%'
       return <div className="range-item" key={k}>
-        <h3>{k==='latency'?'Delay (latency)':metrics[k]} <strong>{mid.toFixed(2)} {unit(k)}</strong></h3>
+        <h3>{k==='latency'?'Delay (latency)':metrics[k]} <strong>Median · {mid.toFixed(2)} {unit(k)}</strong></h3>
         <div className="range-track" aria-hidden="true">
           <i style={{left:position(low),width:position(high-low)}}/>
           {local && <b style={{left:position(reference)}}/>}
           <em style={{left:position(mid)}}/>
         </div>
-        <p>Middle 50% · {low.toFixed(2)}–{high.toFixed(2)} {unit(k)}</p>
+        <p>25th–75th percentile · {low.toFixed(2)}–{high.toFixed(2)} {unit(k)}</p>
         {local && <p>Pakistan median · {reference.toFixed(2)} {unit(k)}</p>}
       </div>
     })}</div>

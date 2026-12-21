@@ -127,7 +127,7 @@ function AppShell() {
       <header className="topbar">
         <button className="icon desktop" aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
           onClick={() => setCompact(!compact)}>{compact ? <PanelLeftOpen /> : <PanelLeftClose />}</button>
-        <button className="icon mobile" aria-label="Open navigation" onClick={() => drawer.current?.showModal()}><Menu /></button>
+        <button className="icon mobile" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}><Menu /></button>
         <span className="country">Pakistan</span><ChevronRight className="country" size={15} aria-hidden />
         <span className="current">{current?.title}</span>
         <span className="date ml-auto"><CalendarDays size={16} aria-hidden />Q1 2025</span>
