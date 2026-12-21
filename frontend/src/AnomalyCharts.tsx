@@ -18,12 +18,12 @@ export function Composition({rows,focus}:Props) {
         <svg viewBox="0 0 100 100" aria-hidden="true">{segments.map(({kind,n,start})=>n>0 &&
           <circle key={kind} cx="50" cy="50" r="41" pathLength="100" fill="none" strokeWidth="16"
             transform="rotate(-90 50 50)" stroke={palette[kind]} strokeDasharray={100*n/rows.length+' 100'} strokeDashoffset={-100*start/rows.length}/>)}</svg>
-        <div><strong>{fmt(rows.length)}</strong>locations</div>
+        <div><strong>{fmt(rows.length)}</strong>areas</div>
       </div>
       {segments.map(({kind,n})=><div className="composition-row" key={kind}>
         <i style={{background:palette[kind]}}/>{labels[kind]}<strong>{fmt(n)}</strong><span>{percent(n,rows.length)}</span>
       </div>)}
-      <p className="chart-note">Mixed locations have an unusual combination of stronger and weaker measurements.</p>
+      <p className="chart-note">Mixed areas have an unusual combination of stronger and weaker measurements.</p>
     </div>
   </ChartContainer>
 }
@@ -41,10 +41,10 @@ export function Overlap({rows,focus}:Props) {
             <div className="overlap-bar" aria-hidden><i style={{width:100*n/list.length+'%'}}/></div>
             <div className="overlap-values"><span>{fmt(n)} inside · {percent(n,list.length)}</span>
               <span>{fmt(list.length-n)} outside · {percent(list.length-n,list.length)}</span></div>
-          </> : <p>No locations</p>}
+          </> : <p>No areas</p>}
         </div>
       })}
-      <p className="chart-note">A location counts as inside if any of its measured tiles belongs to a primary hotspot. Hotspots were identified among lower-performing locations.</p>
+      <p className="chart-note">An area counts as inside if any of its measured tiles belongs to a primary hotspot. Hotspots were identified among lower-performing areas.</p>
     </div>
   </ChartContainer>
 }
@@ -74,7 +74,7 @@ export function BoxPlots({rows,focus}:{rows:Observation[];focus:Focus}) {
               <path d={'M'+x(s.mid)+' 0v20'} stroke="#202638" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
             </svg>
           </div>
-        </div> : <div className="box-row" key={i}>{labels[sets[i].kind]} · No locations</div>)}
+        </div> : <div className="box-row" key={i}>{labels[sets[i].kind]} · No areas</div>)}
         <div className="overlap-values"><span>0</span><span>{max.toFixed(2)} {unit(key)}</span></div>
         <details><summary>Ranges and outliers</summary>{stats.map(s=>s && <p key={s.kind}>{labels[s.kind]} · Middle half {s.q1.toFixed(2)}–{s.q3.toFixed(2)}. Whiskers {s.lo.toFixed(2)}–{s.hi.toFixed(2)}. Outside whiskers {fmt(s.out.length)}.</p>)}</details>
       </div>
@@ -95,7 +95,7 @@ export function Heatmap({rows,choose}:{rows:Observation[];choose:(id:string)=>vo
     counts:kinds.map(k=>list.filter(r=>r.kind===k).length)}))
     .sort((a,b)=>b.counts[order]/b.n-a.counts[order]/a.n || b.n-a.n || a.id.localeCompare(b.id))
   return <Section title="District heatmap">
-    <p className="chart-note">Share of all analysed locations in each district. Darker cells mean a larger share. Select a heading to sort or a district to focus the map.</p>
+    <p className="chart-note">Share of all analysed areas in each district. Darker cells mean a larger share. Select a heading to sort or a district to focus the map.</p>
     <div className="heat" role="region" aria-label="District percentages" tabIndex={0}>
       <table><thead><tr><th>District</th>{kinds.map((k,i)=><th key={k} aria-sort={order===i?'descending':undefined}>
         <button aria-label={labels[k]} onClick={()=>sort(i)}><span>{labels[k]}</span><span className="short-kind">{['Poor','Strong','Mixed'][i]}</span>{order===i?' ↓':''}</button></th>)}</tr></thead>
@@ -110,6 +110,6 @@ export function Heatmap({rows,choose}:{rows:Observation[];choose:(id:string)=>vo
         </tr>)}</tbody>
       </table>
     </div>
-    <p className="chart-note">All types shown for comparison. Districts with fewer than ten analysed locations are marked as small samples.</p>
+    <p className="chart-note">All types shown for comparison. Districts with fewer than ten analysed areas are marked as small samples.</p>
   </Section>
 }

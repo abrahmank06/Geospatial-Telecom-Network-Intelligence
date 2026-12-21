@@ -15,7 +15,7 @@ export function RegionalProfiles({ rows, selected, choose }: {
       {rows.map(r => {
         const low = r.eligible ? 100*r.lower/r.eligible : null
         return <button key={r.id} aria-pressed={selected===r.id} onClick={()=>choose(r.id)}
-          aria-label={'Explore '+r.name+', '+format(r.lower)+' lower and '+format(r.higher)+' higher out of '+format(r.eligible)+' analysed locations'}>
+          aria-label={'Explore '+r.name+', '+format(r.lower)+' lower and '+format(r.higher)+' higher out of '+format(r.eligible)+' analysed areas'}>
           <span>{r.name}<small>{format(r.eligible)} analysed</small></span>
           {low === null ? <span>Unavailable</span> : <>
             <strong>{low.toFixed(1)}%</strong>
@@ -24,7 +24,7 @@ export function RegionalProfiles({ rows, selected, choose }: {
           </>}
         </button>
       })}
-      <p>Each bar represents all analysed locations in that area. Select a bar to update the map.</p>
+      <p>Each bar represents all analysed areas in the selected geography. Select a bar to update the map.</p>
     </div>
   </ChartContainer>
 }
@@ -52,9 +52,9 @@ export function PerformanceRanges({rows,national,area,local}:{
         {local && <p>Pakistan median · {reference.toFixed(2)} {unit(k)}</p>}
       </div>
     })}</div>
-    <p className="chart-note">{format(rows.length)} selected locations. Each chart has its own scale starting at zero. Lower delay means a faster response.
+    <p className="chart-note">{format(rows.length)} selected areas. Each chart has its own scale starting at zero. Lower delay means a faster response.
       {local && ' Both medians use the same confidence filter.'}
-      {rows.length<10 && ' Fewer than ten locations contribute. Interpret these ranges cautiously.'}</p>
+      {rows.length<10 && ' Fewer than ten areas contribute. Interpret these ranges cautiously.'}</p>
   </ChartContainer></div>
 }
 
@@ -65,9 +65,9 @@ export function HotspotCharts({rows,selected,exclude}:{
   const sizes=shown.map(h=>h.distinct_parents_low+h.distinct_parents_moderate+h.distinct_parents_higher)
   const total=selected ? selected.distinct_parents_low+selected.distinct_parents_moderate+selected.distinct_parents_higher : shown.length
   const flagged=selected ? selected.adverse_parents : shown.filter(h=>h.adverse_parents>0).length
-  const scope=selected ? 'locations in '+selected.hotspot_id : 'hotspots on the map'
+  const scope=selected ? 'areas in '+selected.hotspot_id : 'hotspots on the map'
   return <div className="overview-charts hotspot-charts">
-    <div className="explorer-plot"><Distribution title={selected?'Measurement confidence':'Locations per hotspot'}
+    <div className="explorer-plot"><Distribution title={selected?'Measurement confidence':'Areas per hotspot'}
       total={total} scope={scope} rows={selected ? [
         {label:'Low',count:selected.distinct_parents_low,color:'#7f9db4'},
         {label:'Moderate',count:selected.distinct_parents_moderate},
@@ -77,10 +77,10 @@ export function HotspotCharts({rows,selected,exclude}:{
         {label:'10–49',count:sizes.filter(n=>n>=10 && n<50).length},
         {label:'50–99',count:sizes.filter(n=>n>=50 && n<100).length},
         {label:'100+',count:sizes.filter(n=>n>=100).length},
-      ]} note={selected?'Confidence reflects how many tests and devices contributed.':'A single location can change the percentage substantially in a small hotspot.'} /></div>
+      ]} note={selected?'Confidence reflects how many tests and devices contributed.':'A single area can change the percentage substantially in a small hotspot.'} /></div>
     <div className="explorer-plot"><Distribution title="Unusually poor performance" total={total} scope={scope}
       rows={[{label:selected?'Flagged':'At least one',count:flagged,color:'#bd5b43'},{label:selected?'No flag':'None',count:total-flagged,color:'#7f9db4'}]}
-      note={selected?'Each flagged location showed unusually poor performance compared with locations across Pakistan.'
-        :'Hotspots grouped by whether any contributing location showed unusually poor performance.'} /></div>
+      note={selected?'Each flagged area showed unusually poor performance compared with areas across Pakistan.'
+        :'Hotspots grouped by whether any contributing area showed unusually poor performance.'} /></div>
   </div>
 }

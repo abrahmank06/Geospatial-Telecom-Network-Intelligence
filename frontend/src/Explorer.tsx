@@ -47,9 +47,9 @@ function Filters({ data }: { data: Awaited<ReturnType<typeof load>> }) {
     <dl className="stats" aria-live="polite">
       {numeric.map((k,i) => <Statistic key={k} label={'Median ' + metrics[k].toLowerCase() + ' (' + unit(k) + ')'}
         icon={[ArrowDown, ArrowUp, Timer][i]} value={display(median(rows,k))} />)}
-      <Statistic label="Locations" value={rows.length.toLocaleString('en-US')} icon={Grid2X2} />
+      <Statistic label="Areas" value={rows.length.toLocaleString('en-US')} icon={Grid2X2} />
     </dl>
-    {!rows.length ? <Empty>No matching locations. Try a lower confidence setting or a wider area.</Empty> : <>
+    {!rows.length ? <Empty>No matching areas. Try a lower confidence setting or a wider area.</Empty> : <>
       <section className="panel">
         <h2>{scopeName}</h2>
         <div role="group" aria-label="Map layer" className="layer-switch">
@@ -59,10 +59,10 @@ function Filters({ data }: { data: Awaited<ReturnType<typeof load>> }) {
         <PakistanMap key={selection} scope={scope} resetScope={reset} explorer={{ rows, district, scales, metric }} />
       </section>
       <details className="interpretation"><summary>How to read the map</summary>
-        <p>The four cutoffs are the 20th, 40th, 60th and 80th percentiles of the {regions[0].eligible.toLocaleString('en-US')} analysed locations across Pakistan.
+        <p>The four cutoffs are the 20th, 40th, 60th and 80th percentiles of the {regions[0].eligible.toLocaleString('en-US')} analysed areas across Pakistan.
           They stay fixed when you filter. Labels are rounded. Values at a cutoff enter the next band. Higher latency means more delay.</p>
-        <p>Each location counts once. Groups change with zoom. Filters set the summary and distribution. Locations are assigned to their dominant district.
-          Confidence reflects the number of tests and devices. Locations with very low confidence have measurements but no performance profile. Blank areas have no visible measurements.</p>
+        <p>Each area counts once. Groups change with zoom. Filters set the summary and distribution. Areas are assigned to their dominant district.
+          Confidence reflects the number of tests and devices. Areas with very low confidence have measurements but no performance profile. Blank areas have no visible measurements.</p>
       </details>
       <PerformanceRanges rows={rows} national={national} area={scopeName ?? 'Selected area'} local={scope!=='PAK'} />
       <div className="explorer-analysis">

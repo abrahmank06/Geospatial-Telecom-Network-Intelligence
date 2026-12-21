@@ -113,7 +113,7 @@ export function AnomalyMap({rows,selected,select,clearSelection,region,district,
       {status}
     </div>
     <PakistanMap scope={region} resetScope={clearSelection} overlay={{attach,district,legend:<span>
-      Select a location to compare its measurements. {overlay && 'Blue areas show measured hotspot tiles. Zoom in for detail.'}
+      Select an area to compare its measurements. {overlay && 'Blue areas show measured hotspot tiles. Zoom in for detail.'}
     </span>}}/>
   </>
 }

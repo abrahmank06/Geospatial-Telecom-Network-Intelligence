@@ -45,7 +45,7 @@ export function NationalCoverage({rows,shapes}:{rows:Overview[];shapes:Shapes}){
   }
   return <Section title="How much of Pakistan is represented?">
     <div className="layer-switch">{[false,true].map(v=><button key={String(v)} aria-pressed={v===analysed}
-      onClick={()=>change(v)}>{v?'Analysed locations':'All measured locations'}</button>)}</div>
+      onClick={()=>change(v)}>{v?'Analysed areas':'All measured areas'}</button>)}</div>
     <div className="method-coverage">
       <div>
         <div className="method-rings">
@@ -95,7 +95,7 @@ export function TileExample(){
   const ids=[...new Set(result.map(t=>t.adaptive_key))].sort()
   return <div className="tile-example">
     {[false,true].map(after=><div key={String(after)}>
-      <b>{after?ids.length+' locations':result.length+' original tiles'}</b>
+      <b>{after?ids.length+' areas':result.length+' original tiles'}</b>
       <div className="tile-map">
         {result.map(t=>{
           const a=Number(t.source_quadkey[14]),b=Number(t.source_quadkey[15])
@@ -104,7 +104,7 @@ export function TileExample(){
             style={{gridColumn:1+2*(a%2)+b%2,gridRow:1+2*Math.floor(a/2)+Math.floor(b/2)}}>{after?group:t.tests}</span>
         })}
       </div>
-      <small>{after?'Shared numbers form one location':'Tests per tile'}</small>
+      <small>{after?'Shared numbers form one area':'Tests per tile'}</small>
     </div>)}
     <p>North is up. Both maps contain the same {fmt(result.reduce((s,t)=>s+t.tests,0))} tests. Dark blue keeps individual tiles, medium blue groups nearby tiles and light blue groups the remainder. This example comes from grid {result[0].source_quadkey.slice(0,14)}.</p>
   </div>
@@ -123,7 +123,7 @@ function Branches({mode}:{mode:Mode}){
     ['Population in the top quarter (about '+fmt(cutoff)+' residents or more)?',count('candidate'),'Targeted improvements',count('targeted')]
   ] as const
   return <div className="method-tree" aria-live="polite">
-    <b>{fmt(rows.length)} {mode}</b>
+    <b>{fmt(rows.length)} {mode==='locations'?'analysed areas':'hotspots'}</b>
     {steps.map(([question,yes,other,no])=><div key={question}>
       <div>{question}<strong>↓ Yes · {fmt(yes)}</strong></div>
       <span>No · {fmt(no)}<br/>{other}</span>
@@ -138,11 +138,11 @@ export function Screening(){
   return <Section title="How does an area reach the shortlist?">
     <p>Follow the national results through each decision. The two views overlap, so keep their counts separate.</p>
     <div className="layer-switch">{(['hotspots','locations'] as const).map(m=><button key={m} aria-pressed={mode===m}
-      onClick={()=>set(m)}>{m==='hotspots'?'Trace primary hotspots':'Trace individual locations'}</button>)}</div>
+      onClick={()=>set(m)}>{m==='hotspots'?'Trace primary hotspots':'Trace individual areas'}</button>)}</div>
     {mode?<Branches key={mode} mode={mode}/>:<p>Choose a view to load the decision tree.</p>}
     <details><summary>Severity, population and trade-offs</summary>
-      <p>Flag a hotspot for verification if more than half its contributing locations have Low confidence. A hotspot with fewer than ten contributors also needs further testing.</p>
-      <p>Severity averages national percentile ranks for slow download, slow upload and long delay. Ties share a midpoint rank. Both views use individual locations as the reference for severity. Population thresholds and investigation tags use separate national groups.</p>
+      <p>Flag a hotspot for verification if more than half its contributing areas have Low confidence. A hotspot with fewer than ten contributors also needs further testing.</p>
+      <p>Severity averages national percentile ranks for slow download, slow upload and long delay. Ties share a midpoint rank. Both views use individual areas as the reference for severity. Population thresholds and investigation tags use separate national groups.</p>
       <p>Overlapping reasons help explain a result. Counting them does not establish priority. The optional trade-off rings highlight cases where no peer has both equal or greater severity and population with at least one higher value.</p>
     </details>
   </Section>

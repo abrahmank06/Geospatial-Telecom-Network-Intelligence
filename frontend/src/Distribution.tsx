@@ -31,7 +31,7 @@ export function Distribution({ title, rows, total, scope, note, controls }: {
   return <ChartContainer title={title}>
     {controls}
     <div className="distribution">
-      {total === 0 || !rows.length ? <p role="status">No locations in this selection.</p> : <>
+      {total === 0 || !rows.length ? <p role="status">No areas in this selection.</p> : <>
         <p>{total.toLocaleString('en-US')} {scope}</p>
         <div className="bar-list">
           <ul>{rows.map(({ label, count }) => <li key={label}>
@@ -56,16 +56,16 @@ export function OverviewDistribution({ data }: { data: Overview }) {
   ] : levels.map((label,i) => ({ label, count: data.reliability[label] ?? 0, color: confidence[i] }))
   const scope = profiles ? 'Analysed' : 'Measured'
   return <div className="national-chart">
-    <label><span className="sr-only">Location breakdown</span>
+    <label><span className="sr-only">Area breakdown</span>
       <select value={profiles ? 'profile' : 'reliability'} onChange={e => setProfiles(e.target.value === 'profile')}>
         <option value="reliability">Measurement confidence</option>
         <option value="profile">Performance profile</option>
       </select>
     </label>
-    <ChartContainer title="Location breakdown">
+    <ChartContainer title="Area breakdown">
       <div className="distribution" aria-live="polite">
-        <p>{scope} locations in {data.name}</p>
-        {!total ? <p>No locations in this selection.</p> : <div className="donut-layout">
+        <p>{scope} areas in {data.name}</p>
+        {!total ? <p>No areas in this selection.</p> : <div className="donut-layout">
           <div className="donut">
             <svg viewBox="0 0 100 100" aria-hidden="true">
               {rows.map(({label,count,color},i) => {
@@ -75,14 +75,14 @@ export function OverviewDistribution({ data }: { data: Overview }) {
                   strokeDasharray={100*count/total + ' 100'} strokeDashoffset={-100*start/total} />
               })}
             </svg>
-            <div><strong>{total.toLocaleString('en-US')}</strong>locations</div>
+            <div><strong>{total.toLocaleString('en-US')}</strong>areas</div>
           </div>
           <ul>{rows.map(({label,count,color}) => <li key={label}>
             <i aria-hidden style={{background:color}}/><span>{label}</span>
             <strong>{count.toLocaleString('en-US')}</strong><small>{(100*count/total).toFixed(1)}%</small>
           </li>)}</ul>
         </div>}
-        <p>{profiles ? 'Only locations with Low or higher measurement confidence have a performance profile.'
+        <p>{profiles ? 'Only areas with Low or higher measurement confidence have a performance profile.'
           : 'Confidence reflects how many tests and devices contributed. Very low means there is too little evidence to classify performance.'}</p>
       </div>
     </ChartContainer>

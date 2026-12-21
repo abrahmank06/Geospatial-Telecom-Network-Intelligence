@@ -29,7 +29,7 @@ function points(rows: Locations): FeatureCollection<Point> {
 function breakdown(total: number, low: number) {
   const line = (name: string, count: number) =>
     name + '   ' + count.toLocaleString('en-US') + ' (' + (100 * count / total).toFixed(1) + '%)'
-  return [total.toLocaleString('en-US') + ' analysed locations', line('Lower', low), line('Higher', total - low)]
+  return [total.toLocaleString('en-US') + ' analysed areas', line('Lower', low), line('Higher', total - low)]
 }
 
 export function addPerformance(map: MapView, locations: Locations, names: Map<string, string>,
@@ -131,7 +131,7 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
     let lines: string[]
     if (p.cluster) {
       if (metric) {
-        lines = [p.point_count.toLocaleString('en-US') + ' locations']
+        lines = [p.point_count.toLocaleString('en-US') + ' areas']
         if (metric === 'profile') {
           if (p.eligible) lines.push(...breakdown(p.eligible, p.low))
           if (p.eligible < p.point_count) lines.push((p.point_count - p.eligible) + ' insufficient')
@@ -139,7 +139,7 @@ export function addPerformance(map: MapView, locations: Locations, names: Map<st
           lines.push(p.eligible + ' meet Low or above (' + (100*p.eligible/p.point_count).toFixed(1) + '%)')
         } else lines.push('Median ' + metrics[metric].toLowerCase() + '   ' + p[metric+'Value'].toFixed(2) + ' ' + unit(metric))
       } else lines = hit.source === 'insufficient'
-        ? [p.point_count.toLocaleString('en-US') + ' locations', 'Insufficient measurements']
+        ? [p.point_count.toLocaleString('en-US') + ' areas', 'Insufficient measurements']
         : breakdown(p.point_count, p.low)
       lines.push('Select to zoom in')
     } else {

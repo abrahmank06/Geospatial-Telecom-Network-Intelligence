@@ -36,10 +36,10 @@ export default function LocationPanel({ item, close, zoom }: {
   const unit = data?.unit
   const result = data?.result
   const labels = Object.entries(tags).filter(([k]) => result?.[k] === true)
-  return <aside className="location-panel" aria-label="Location details">
-    <header><h3>{district}</h3><button ref={button} onClick={close} aria-label="Close location details"><X size={18} /></button></header>
+  return <aside className="location-panel" aria-label="Area details">
+    <header><h3>{district}</h3><button ref={button} onClick={close} aria-label="Close area details"><X size={18} /></button></header>
     <strong>{profiles[row.profile].name}</strong>
-    <p>Results cover the whole measured location.</p>
+    <p>Results cover the whole measured area.</p>
     <dl>{[['Download', row.down, 'Mbps'], ['Upload', row.up, 'Mbps'], ['Latency', row.latency, 'ms']].map(
       ([name, value, suffix]) => <div key={name}><dt>{name}</dt><dd>{Number(value).toFixed(1)} {suffix}</dd></div>)}</dl>
     {zoom && <button className="show-area" onClick={zoom}>Show measured footprint</button>}
@@ -67,8 +67,8 @@ export default function LocationPanel({ item, close, zoom }: {
           result.anomaly_type === 'Favourable' ? 'Unusually strong performance nationally.' :
           'An unusual mix of stronger and weaker results nationally.'}</p>
         <p>{result.ifc_percentile === null ? 'Local comparison unavailable' :
-          result.ifc_contextual_adverse === true ? 'Unusually poor compared with nearby locations.' : 'No unusually poor result flagged locally.'}</p>
-      </> : <p>Too few measurements to classify this location’s performance.</p>}
+          result.ifc_contextual_adverse === true ? 'Unusually poor among areas with similar population density.' : 'No unusually poor result among areas with similar population density.'}</p>
+      </> : <p>Too few measurements to classify this area’s performance.</p>}
       <Details title="Technical details">
         <p>Quadkey {row.id}<br />Adaptive zoom {unit.zoom_level} · {unit.measured_child_tiles} measured tiles</p>
         {result && <p>D and E membership use tile counts.<br />IF-A percentile {result.ifa_percentile.toFixed(2)}

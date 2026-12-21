@@ -23,14 +23,14 @@ export function Compare({rows,hot,ids,toggle,reasons}:Props){
       })}
       <tr><th>{hot?'Low / Moderate / Higher':'Confidence'}</th>{chosen.map(r=><td key={r.id}>{confidence(r,hot)}</td>)}</tr>
       {reasons.map(x=><tr key={x.key}><th>{x.label}</th>{chosen.map(r=><td key={r.id}>{r.raw[x.key]===null?'Unknown':has(r,x.key)?'Yes':'—'}</td>)}</tr>)}
-      </tbody></table></div><p>Each bar uses the largest selected value in its row. {hot&&'Confidence counts use distinct contributing locations.'}</p>
+      </tbody></table></div><p>Each bar uses the largest selected value in its row. {hot&&'Confidence counts use distinct contributing areas.'}</p>
       {chosen.map(r=><details key={r.id}><summary>Evidence for {r.id}</summary>
         {r.raw.child_removal_warning===true&&<p>{warnings.removal}</p>}
         {hot&&r.raw.support_warning_lt10===true&&<p>{warnings.support}</p>}
         <p>National ranks for investigation reasons, from 0 to 100. Higher means worse.</p>
         {['download','upload','latency'].map(k=><div key={k}>{k} · {Number(r.raw['tag_'+k+'_adverse_percentile']).toFixed(1)}</div>)}
         <p>Concentration ratio · {hot||r.raw.maximum_d_ratio!=null?Number(hot?r.raw.parent_concentration_ratio:r.raw.maximum_d_ratio).toFixed(2):'Unavailable'}</p>
-        {verification(r)} {hot?<>Unusually poor results in {String(r.raw.adverse_parents)} of {String(r.raw.distinct_parents)} locations. Missing population for {String(r.raw.missing_population_tiles)} tiles.</>:String(r.raw.network_profile)}
+        {verification(r)} {hot?<>Unusually poor results in {String(r.raw.adverse_parents)} of {String(r.raw.distinct_parents)} areas. Missing population for {String(r.raw.missing_population_tiles)} tiles.</>:String(r.raw.network_profile)}
         <p>Saved national trade-offs</p>
         {['mean','max','raw',...(hot?['concentration']:[])].map((k,i)=>{
           const value=r.raw['pareto_'+k]

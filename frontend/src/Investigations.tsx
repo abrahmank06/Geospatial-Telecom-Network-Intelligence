@@ -12,6 +12,7 @@ function Dashboard({data,mode}:{data:Review;mode:Mode}){
   const {regions,options,reasons,rules,cutoff}=data
   const [category,filter]=useState<Category|'all'>('all')
   const hot=mode==='hotspots'
+  const units=hot?'hotspots':'areas'
   const [region,setRegion]=useState('PAK')
   const [district,setDistrict]=useState('')
   const [keys,setKeys]=useState<string[]>([])
@@ -64,12 +65,20 @@ function Dashboard({data,mode}:{data:Review;mode:Mode}){
     <dl className="stats" aria-live="polite">
       <Statistic icon={MapPin} label="Investment candidates" value={fmt(candidates.length)}/>
       <Statistic icon={Users} label="Candidate area residents" value={fmt(candidates.reduce((s,r)=>s+r.population!,0))}/>
-      <Statistic icon={Layers} label={'Matching '+mode} value={fmt(rows.length)}/>
+      <Statistic icon={Layers} label={'Matching '+units} value={fmt(rows.length)}/>
       <Statistic icon={ClipboardCheck} label={categories.verify.label} value={fmt(rows.filter(r=>r.category==='verify').length)}/>
     </dl>
-    <p>Investment candidates have severity of {severityCutoff} or more, population in the national top quarter for {mode} and no verification flag. {hot?'At least 10 locations must contribute.':'Confidence must be Moderate or Higher.'} Targeted improvements meet the same evidence and severity criteria in less populated areas.</p>
+    <section className="candidate-rules panel">
+      <h2>How {units} qualify for the shortlist</h2>
+      <ul>
+        <li><strong>Severity ≥ {severityCutoff} / 100</strong>Higher means worse speeds or delay.</li>
+        <li><strong>About {fmt(cutoff)} residents or more</strong>Top quarter of {units} nationally.</li>
+        <li><strong>{hot?'At least 10 analysed areas':'Moderate or Higher confidence'}</strong>{hot?'At most half can have Low confidence.':'No verification flag.'}</li>
+      </ul>
+      <p>All three conditions must hold. Less populated {units} meeting the other two qualify for targeted improvements.</p>
+    </section>
     <div className="opportunity-filter" role="group" aria-label="Filter by assessment">
-      <button aria-pressed={category==='all'} onClick={()=>{reset();filter('all')}}>All {mode} · {fmt(matching.length)}</button>
+      <button aria-pressed={category==='all'} onClick={()=>{reset();filter('all')}}>All {units} · {fmt(matching.length)}</button>
       {(Object.keys(categories) as Category[]).map(k=>hot&&k==='unknown'?null:<button key={k} aria-pressed={category===k} onClick={()=>{reset();filter(k)}}>
         <i style={{background:categories[k].color}}/>{categories[k].label} · {fmt(matching.filter(r=>r.category===k).length)}
       </button>)}
@@ -79,10 +88,10 @@ function Dashboard({data,mode}:{data:Review;mode:Mode}){
       {candidates.length>0&&<Shortlist {...shared} candidates={candidates} districts={districts} district={district} choose={choose}/>}
       <Compare {...shared}/>
     </>}
-    <p>{hot?'Primary hotspots touching the selected area count once. Speeds and delay are medians across contributing locations.':'Analysed locations with Low or better confidence, grouped by main district.'} Estimates cover whole {mode}. {!!missing&&<>Population unavailable for {missing} {hot?'measured tiles':'locations'}. Only known estimates contribute.</>}</p>
+    <p>{hot?'Primary hotspots touching the selected area count once. Speeds and delay are medians across contributing areas.':'Analysed areas with Low or better confidence, grouped by main district.'} Estimates cover whole {units}. {!!missing&&<>Population unavailable for {missing} {hot?'measured tiles':'areas'}. Only known estimates contribute.</>}</p>
     <div className="review-grid">
       <Section title="Reasons to investigate">
-        <p>Select bars to filter. Reasons can overlap. Clear all to include unflagged {mode}.</p>
+        <p>Select bars to filter. Reasons can overlap. Clear all to include unflagged {units}.</p>
         {reasons.map((x,i)=><button className="reason" key={x.key} aria-pressed={keys.includes(x.key)} onClick={()=>add(x.key)}>
           <span>{keys.includes(x.key)?'✓ ':''}{x.label}</span><strong>{fmt(counts[i])}</strong>
           <i><i className="review-bar" style={{width:100*counts[i]/(rows.length||1)+'%'}}/></i>
@@ -102,14 +111,14 @@ function Dashboard({data,mode}:{data:Review;mode:Mode}){
       </Section>
     </div>
     <details><summary>How reasons and severity are defined</summary>
-      <p>Severity averages the percentile ranks for slow download, slow upload and long delay against all analysed locations in Pakistan. Higher values mean worse performance. {hot&&'Severity compares hotspot medians with individual locations. The performance reasons compare each hotspot with other primary hotspots.'} The number of reasons is never a priority score.</p>
+      <p>Severity averages the percentile ranks for slow download, slow upload and long delay against all analysed areas in Pakistan. Higher values mean worse performance. {hot&&'Severity compares hotspot medians with individual areas. The performance reasons compare each hotspot with other primary hotspots.'} The number of reasons is never a priority score.</p>
       <p>High exposure starts at about {fmt(hot?rules.hotspotCutoff:rules.locationCutoff)} estimated residents{!hot&&' and requires lower network performance'}. {hot&&<>Many unusually poor results means at least {rules.adverseCutoff}% of contributors. Under 10 contributors means limited support.</>}</p>
       {reasons.map(x=><p key={x.key}><strong>{x.label}</strong> · {x.definition}</p>)}
     </details>
     {!rows.length?<p role="status">No matches. Clear a reason or reset filters.</p>:<>
 
       <Section title="Reasons by district">
-        <p>Darker cells show a larger share of matching {mode} in that district. Select a district to focus. {hot&&'A hotspot can touch several districts. District totals overlap.'}</p>
+        <p>Darker cells show a larger share of matching {units} in that district. Select a district to focus. {hot&&'A hotspot can touch several districts. District totals overlap.'}</p>
         <div className="district-grid" role="region" aria-label="Reasons by district" tabIndex={0}><table><thead><tr><th>District</th><th>Matches</th>{reasons.map(x=><th key={x.key}>{x.label}</th>)}</tr></thead>
         <tbody>{districts.map(d=>{
           const group=byDistrict.get(d.id)
@@ -134,7 +143,7 @@ function View({mode}:{mode:Mode}){
 export default function Investigations(){
   const [mode,setMode]=useState<Mode>('hotspots')
   return <div className="investigations">
-    <div className="layer-switch">{(['hotspots','locations'] as const).map(m=><button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m==='locations'?'Individual locations':'Performance hotspots'}</button>)}</div>
+    <div className="layer-switch">{(['hotspots','locations'] as const).map(m=><button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m==='locations'?'Individual areas':'Performance hotspots'}</button>)}</div>
     <View key={mode} mode={mode}/>
   </div>
 }

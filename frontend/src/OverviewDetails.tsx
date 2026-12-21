@@ -34,7 +34,7 @@ export function Coverage({ data }: { data: Overview }) {
   </Section>
 }
 
-const columns = ['Region', 'Analysed locations', 'Lower performance', 'Primary hotspots', 'Unusually poor performance']
+const columns = ['Region', 'Analysed areas', 'Lower performance', 'Primary hotspots', 'Unusually poor performance']
 export function Comparison({ regions, selected, choose }: {
   regions: Overview[]; selected: string; choose: (id: string) => void
 }) {

@@ -9,7 +9,7 @@ export const number = (v:number) => Math.round(v).toLocaleString('en-US')
 export const residents = (v:number|null) => v === null ? 'Unavailable' : number(v)
 const pct = (v:number) => (100*v).toFixed(1)+'%'
 const tags = {
-  ...reasons, tag_adverse_concentration:'A high share of locations showed unusually poor performance',
+  ...reasons, tag_adverse_concentration:'A high share of areas showed unusually poor performance',
 }
 
 function Evidence({ h, primary }: { h:Hotspot; primary:boolean }) {
@@ -27,7 +27,7 @@ function Evidence({ h, primary }: { h:Hotspot; primary:boolean }) {
   if(!result) return pending
   return <>
     <p>{primary ? 'Best matching hotspot in each alternative, measured by shared tiles divided by all tiles in either hotspot (Jaccard). A uses fixed zoom 15, B uses adaptive centres and C uses measured footprints.'
-      : 'Membership strength by location. Persistence describes how long the cluster survives as the density requirement changes.'}</p>
+      : 'Membership strength by area. Persistence describes how long the cluster survives as the density requirement changes.'}</p>
     <div className="evidence-list" tabIndex={0}>{result.map(([label,value])=><div key={label}>{label}<strong>{value}</strong></div>)}</div>
   </>
 }
@@ -45,8 +45,11 @@ export function HotspotDetail({ h, membership, close }: {
     <header><h3>{h.hotspot_id}</h3><button onClick={close}>All hotspots</button></header>
     {membership && <p>{membership.districts.join(' · ')}</p>}
     {h.support_warning_lt10 && <Notice>{warnings.support}</Notice>}
-    <h4>Contributing locations</h4>
-    <p>{number(support(h))} locations across {number(h.original_measured_tiles)} measured tiles</p>
+    <h4>What the map shows</h4>
+    <div className="hot-value">Measured tiles <strong>{number(h.original_measured_tiles)}</strong></div>
+    <div className="hot-value">Analysed areas <strong>{number(support(h))}</strong></div>
+    <p>Each blue square is one measured tile. Several tiles can belong to the same analysed area.</p>
+    <h4>Confidence by analysed area</h4>
     <p>Low {h.distinct_parents_low} · Moderate {h.distinct_parents_moderate} · Higher {h.distinct_parents_higher}</p>
     <h4>Median performance</h4>
     {medians.map((v,i)=><div className="hot-value" key={i}>{['Download','Upload','Latency'][i]}
@@ -55,20 +58,20 @@ export function HotspotDetail({ h, membership, close }: {
     <p>{residents(h.population)} estimated residents · {h.measured_area_km2.toFixed(2)} km²</p>
     {!!missing && <p>{missing === 1 ? 'One tile lacks a population estimate.' : missing+' tiles lack population estimates.'}</p>}
     <h4>Unusually poor performance</h4>
-    <p>{h.adverse_parents} of {support(h)} locations ({h.adverse_pct.toFixed(1)}%)</p>
+    <p>{h.adverse_parents} of {support(h)} areas ({h.adverse_pct.toFixed(1)}%)</p>
     {primary && <><h4>Reasons to take a closer look</h4>
       {labels.length ? <ul>{labels.map(([key,name])=><li key={key}>{name}</li>)}</ul> : <p>No reasons flagged.</p>}</>}
     <details onToggle={e=>expand(e.currentTarget.open)}><summary>Technical evidence</summary>
-      <p>Concentration ratios · locations {Number(h.parent_concentration_ratio).toFixed(2)} · tiles {Number(h.child_concentration_ratio).toFixed(2)}</p>
+      <p>Concentration ratios · areas {Number(h.parent_concentration_ratio).toFixed(2)} · tiles {Number(h.child_concentration_ratio).toFixed(2)}</p>
       <p>Anomaly percentile · median {h.median_anomaly_percentile.toFixed(1)} · maximum {h.max_anomaly_percentile.toFixed(1)}</p>
       {primary ? <><p>{String(h.core_children)} core tiles · {h.original_measured_tiles-Number(h.core_children)} border tiles</p>
-        <p>{String(h.hdbscan_overlap_children)} of {h.original_measured_tiles} tiles also appear in Experiment E.</p>
+        <p>{String(h.hdbscan_overlap_children)} of {h.original_measured_tiles} tiles also appear in exploratory hotspots.</p>
         <h4>Membership stability</h4></>
       : <><p>Persistence {Number(h.persistence).toFixed(4)}</p>
         <p>Mean membership strength {pct(Number(h.mean_membership_probability))}</p></>}
       {expanded && <Evidence h={h} primary={primary} />}
-      {primary && membership && <details><summary>Tile support</summary><div className="evidence-list" tabIndex={0}>
-        {membership.tiles.map(t=><div key={t.source_quadkey}>{t.source_quadkey} · {t.parent_aware_status} · {t.parent_support} locations</div>)}
+      {membership && <details><summary>Measured tile IDs and tests</summary><div className="evidence-list" role="region" aria-label="Measured tiles" tabIndex={0}>
+        {membership.tiles.map(t=><div key={t.source_quadkey}><span>Tile {t.source_quadkey} · {number(t.tests)} {t.tests===1?'test':'tests'}</span><span>Area {t.adaptive_key}{primary && <> · {t.parent_aware_status} · {t.parent_support} areas</>}</span></div>)}
       </div></details>}
     </details>
   </aside>

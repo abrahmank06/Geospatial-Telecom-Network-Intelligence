@@ -87,13 +87,13 @@ export default function AnomalyScatter({rows,selected,select}:{
       </label>)}
       <button onClick={()=>chart.current?.dispatchAction({type:'dataZoom',start:0,end:100})}>Reset zoom</button>
     </div>
-    <div ref={host} className="anomaly-scatter" role="img" aria-label={axisName(x)+' versus '+axisName(y)+'. Select an unusual location in the table for exact values.'}/>
+    <div ref={host} className="anomaly-scatter" role="img" aria-label={axisName(x)+' versus '+axisName(y)+'. Select an unusual area in the table for exact values.'}/>
     <div className="scatter-controls">
       <label><input type="checkbox" checked={size} onChange={e=>{fail(false);toggle(e.target.checked)}}/> Size unusual markers by estimated residents</label>
       {size&&!populations && <span role="status">Loading estimates…</span>}
       {failed && <span role="alert">Estimates unavailable. Try checking again.</span>}
     </div>
-    <p className="chart-note">Grey dots show unflagged locations. Select a coloured point to find it on the map. Scroll or pinch to zoom.
+    <p className="chart-note">Grey dots show unflagged areas. Select a coloured point to find it on the map. Scroll or pinch to zoom.
       {size && ' Larger markers represent more residents. Sizes are capped. Missing estimates use the default size.'}</p>
   </ChartContainer>
 }

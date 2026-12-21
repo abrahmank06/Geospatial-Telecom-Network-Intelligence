@@ -1,14 +1,72 @@
 # PakConnect
 
-PakConnect maps mobile network performance across Pakistan for **Q1 2025**. It combines Ookla speed tests, WorldPop resident estimates and geoBoundaries administrative boundaries to identify places worth investigating. Each location and hotspot can carry several tags explaining why it merits review.
+PakConnect maps mobile network performance across Pakistan for **Q1 2025**. It combines Ookla speed tests, WorldPop resident estimates and geoBoundaries administrative boundaries to identify places worth investigating. Each analysed area and hotspot can carry several tags explaining why it merits review.
 
-The local analysis pipeline is complete through **investigation tagging v1**. The [final notebook](notebooks/16_investigation_tagging.ipynb) contains the findings, maps, sensitivity analysis and validation results. The [project plan](PakConnect_Phase1_Project_Plan.docx) describes the wider scope, including a future Streamlit dashboard.
+The [final notebook](notebooks/16_investigation_tagging.ipynb) contains the findings, maps, sensitivity analysis and validation results. The six-page React and TypeScript dashboard reads the verified local snapshot. See the [browser audit](frontend/STAGE_11.md) and [project status](PROJECT_STATUS.md).
+
+## Explore the dashboard
+
+With Node.js 24 and the [verified export](dashboard_export/README.md) in `dashboard_export/2025Q1-v1/`, start the dashboard from the repository root. Existing exports can be viewed without rerunning the notebooks.
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open the local address printed by Vite. See [frontend instructions](frontend/README.md) for production checks. **Keep the build local** pending redistribution permissions for Ookla, WorldPop and administrative boundaries.
+
+| Page | Question | Preview |
+| --- | --- | --- |
+| Overview | How much of Pakistan do the measurements represent? | [National summary](frontend/screenshots/desktop.png) |
+| Network Explorer | How do download, upload and delay vary by district? | [Map and distributions](frontend/screenshots/explorer.png) |
+| Performance Hotspots | Where do lower-performing measurements cluster? | [Measured tiles](frontend/screenshots/hotspot-tiles.png) |
+| Unusual Performance | Which areas stand out from the national sample? | [Anomaly comparison](frontend/screenshots/unusual.png) |
+| Investment Opportunities | Where should teams assess network upgrades? | [Shortlist and matrix](frontend/screenshots/investigations.png) |
+| About the Analysis | How do tests become screening results? | [Interactive walkthrough](frontend/screenshots/methodology.png) |
+
+### Reading the map
+
+Each blue square in a selected hotspot represents one original **measured tile**. An **analysed area** is an adaptive unit with enough measurements for modelling. It can contain one or several tiles. A **performance hotspot** groups nearby lower-performing tiles. Only part of an analysed area may fall inside it.
+
+For example, D-028 includes 250 tiles from 74 distinct analysed areas. Toggle tile boundaries or hover over a square to inspect its tile ID, area ID and test count. The same information is available under Technical evidence. White gaps are outside that hotspot's footprint.
+
+### Architecture
+
+```mermaid
+flowchart TD
+  A[Ookla mobile tiles] --> D[Pakistan filtering and spatial integration]
+  B[WorldPop population grid] --> D
+  C[Administrative boundaries] --> D
+  D --> E[Adaptive areas and confidence checks]
+  E --> F[Network profiles and hotspot detection]
+  E --> G[Unusual performance screening]
+  F --> H[Investigation tags and trade-offs]
+  G --> H
+  H --> I[Validated snapshot and manifest]
+  I --> J[React and TypeScript dashboard]
+  J --> K[MapLibre maps and interactive charts]
+  J --> L[Investment screening and filtered CSV]
+```
+
+The [export contract](dashboard_export/data_contracts.md) defines the inputs. The app loads files on demand using relative URLs and hash routes. Filtering preserves the national reference groups, fitted models and saved labels.
+
+### Investment screening
+
+The dashboard screens for severity of at least 75 out of 100, population in the national top quarter of the relevant group, and no verification flag. Primary hotspots require at least ten distinct contributing areas. Individual areas require Moderate or Higher confidence. Smaller populations meeting the other conditions appear under Targeted improvements.
+
+| Q1 2025 shortlist | Candidates | Estimated residents in measured footprints |
+| --- | ---: | ---: |
+| Primary hotspots | 7 | 1,067,189 |
+| Individual analysed areas | 187 | 2,690,117 |
+
+The two groups overlap. Keep their totals separate. These candidates merit local assessment of costs, capacity and demand. The measurements alone cannot establish financial returns.
 
 ## Results at a glance
 
 The Pakistan extract contains **606,253 tests across 57,105 measured zoom-16 tiles**. Adaptive aggregation preserves local detail where observations are sufficient and pools sparse measurements. The final modelling sample represents 39,044 original measured tiles.
 
-| Q1 2025 result | Adaptive locations | Primary hotspots |
+| Q1 2025 result | Adaptive areas | Primary hotspots |
 | --- | ---: | ---: |
 | Units analysed | 14,662 | 213 |
 | At least one investigation tag | 5,686 (38.78%) | 191 (89.67%) |
@@ -17,7 +75,7 @@ The Pakistan extract contains **606,253 tests across 57,105 measured zoom-16 til
 
 Each column counts measured tiles once within its own union. **The columns overlap geographically.** Adding them together would double-count coverage. Estimated residents describe people living within measured footprints. Subscriber counts and confirmed network faults cannot be inferred from these data.
 
-## Run locally
+## Reproduce the analysis locally
 
 Use Python 3.12 and run the following PowerShell commands from the repository root. The reference environment used Python 3.12.7. Most dependencies in [requirements.txt](requirements.txt) are unpinned, so results can vary across installations.
 
@@ -77,7 +135,7 @@ Select the virtual environment's Python kernel and run each notebook from top to
 | [11 · Parent-aware DBSCAN](notebooks/11_parent_aware_dbscan.ipynb) | Primary Experiment D hotspots and measured footprints |
 | [12 · HDBSCAN](notebooks/12_hdbscan_hotspots.ipynb) | Experiment E, a variable-density comparison |
 | [13 · Isolation Forest](notebooks/13_isolation_forest_anomalies.ipynb) and [14 · Final audit](notebooks/14_isolation_forest_final_audit.ipynb) | Anomaly evidence, robustness checks and final parent and child assignments |
-| [15 · Investigation exploration](notebooks/15_investigation_priority_exploration.ipynb) | Separate location and hotspot datasets, severity comparisons and Pareto frontiers |
+| [15 · Investigation exploration](notebooks/15_investigation_priority_exploration.ipynb) | Separate area and hotspot datasets, severity comparisons and Pareto frontiers |
 | [16 · Investigation tagging](notebooks/16_investigation_tagging.ipynb) | Multi-label exports, tag overlap, sensitivity, case studies, maps and validation |
 
 ## How the analysis works
@@ -100,16 +158,16 @@ The [aggregation algorithm](src/spatial_adaptive.py) keeps units meeting **Moder
 
 ### Models and interpretation
 
-- **K-Means** uses download, upload and latency. It applies `log1p` to download and latency and standardizes the features. The adaptive sample contains 6,559 Lower Network Performance and 8,103 Higher Network Performance locations. A silhouette score of **0.290** indicates substantial overlap between profiles.
+- **K-Means** uses download, upload and latency. It applies `log1p` to download and latency and standardizes the features. The adaptive sample contains 6,559 Lower Network Performance and 8,103 Higher Network Performance areas. A silhouette score of **0.290** indicates substantial overlap between profiles.
 - **Experiment D** clusters measured child centroids associated with lower-performing parents. A core neighbourhood requires at least five distinct adaptive parents within 3 km. This limits the influence of parents that contain many children. Experiment E supplies supporting spatial evidence.
-- **Isolation Forest** identified 291 adverse IF-A locations. Of these, 86 had zero measured-child membership in both D and E. IF-C supplies contextual evidence. The models share underlying measurements, so their outputs are related.
+- **Isolation Forest** identified 291 adverse IF-A areas. Of these, 86 had zero measured-child membership in both D and E. IF-C supplies contextual evidence. The models share underlying measurements, so their outputs are related.
 - **Pareto frontiers** show trade-offs between poor performance and population exposure. Membership is a separate filter. Tag counts describe overlap and carry no priority weights.
 
 ### Investigation tags
 
-Performance ranks increase as speeds fall or latency rises. Locations use the full Low+ population as their reference. Hotspots use the 213 sets of hotspot median performance measurements. P75 and P95 refer to relative percentiles within these groups.
+Performance ranks increase as speeds fall or latency rises. Analysed areas use the full Low+ sample as their reference. Hotspots use the 213 sets of hotspot median performance measurements. P75 and P95 refer to relative percentiles within these groups.
 
-| Tag | Location rule | Hotspot rule |
+| Tag | Analysed area rule | Hotspot rule |
 | --- | --- | --- |
 | Multi-metric underperformance | At least two metrics at or above P75 | Same rule using hotspot ranks |
 | Single-metric extreme | Exactly one metric at or above P95 | Same rule using hotspot ranks |
@@ -119,7 +177,7 @@ Performance ranks increase as speeds fall or latency rises. Locations use the fu
 | Adverse anomaly concentration | Inapplicable | Adverse share at or above P75 among positive shares, 20% this quarter |
 | Measurement verification required | Low reliability plus a lower profile, multi-metric tag, any extreme metric or adverse IF-A flag | Over half of contributing parents have Low reliability |
 
-The auxiliary `any_extreme` field includes cases with several extreme metrics. Two locations have unknown population and retain nullable exposure flags. For the 128 hotspots with fewer than ten contributing parents, inspect the numerator and denominator together. Sparse testing can affect anomaly rates. Areas without sufficient observations remain unassessed.
+The auxiliary `any_extreme` field includes cases with several extreme metrics. Two analysed areas have unknown population and retain nullable exposure flags. For the 128 hotspots with fewer than ten contributing parents, inspect the numerator and denominator together. Sparse testing can affect anomaly rates. Areas without sufficient observations remain unassessed.
 
 ## Find and use the outputs
 
@@ -134,7 +192,7 @@ All paths below are relative to `Datasets/processed/`.
 | `investigation_exploration/` | Analytical datasets, interactive plots, distributions and frontier candidates |
 | `investigation_tags_v1/` | `parents_v1.parquet`, `hotspots_v1.parquet`, `tag_config.json`, summary CSVs, `figures/` and validation records |
 
-For example, run this from the repository root after notebook 16 to find locations with both high exposure and multi-metric underperformance. Change `AND` to `OR` to match either flag.
+For example, run this from the repository root after notebook 16 to find areas with both high exposure and multi-metric underperformance. Change `AND` to `OR` to match either flag.
 
 ```python
 import geopandas as gpd
@@ -145,7 +203,7 @@ mask = select(parents, ["high_exposure", "multi_metric"], "AND")
 print(parents.loc[mask, ["quadkey", "district_name", "population", "tag_names"]].head())
 ```
 
-Use `tag_triggers_json` for the evidence behind each flag and `qualifying_hotspots_json` for partial parent membership. National map markers indicate locations. Local polygons show measured footprints.
+Use `tag_triggers_json` for the evidence behind each flag and `qualifying_hotspots_json` for partial parent membership. National map markers can represent individual areas or groups of nearby areas. Local polygons show measured footprints.
 
 ## Verification
 

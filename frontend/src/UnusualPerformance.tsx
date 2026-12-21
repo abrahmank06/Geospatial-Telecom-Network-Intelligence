@@ -50,15 +50,15 @@ function Dashboard({data}:{data:Dataset}) {
     <div className="stats" role="group" aria-label="Performance type">
       {(['All',...kinds] as const).map(kind=><button className="stat" key={kind} aria-pressed={focus===kind}
         onClick={()=>{pick(undefined);setFocus(kind)}}>
-        <span><i style={{background:kind==='All'?'#304db5':palette[kind]}}/>{kind==='All'?'All unusual locations':labels[kind]}</span>
+        <span><i style={{background:kind==='All'?'#304db5':palette[kind]}}/>{kind==='All'?'All unusual areas':labels[kind]}</span>
         <strong>{fmt(kind==='All'?unusual.length:unusual.filter(r=>r.kind===kind).length)}</strong>
       </button>)}
     </div>
-    <p className="filter-note" aria-live="polite">{place} · {fmt(area.length)} analysed locations. Select a card to filter the map and charts.
+    <p className="filter-note" aria-live="polite">{place} · {fmt(area.length)} analysed areas. Select a card to filter the map and charts.
       Unusual results can be stronger, poorer or mixed. They do not establish a service outage.</p>
-    {shown.length===0 ? <Empty>{area.length?'No unusual locations match these filters.':'No locations had enough measurements for analysis here.'}</Empty> : <>
+    {shown.length===0 ? <Empty>{area.length?'No unusual areas match these filters.':'No areas had enough measurements for analysis here.'}</Empty> : <>
       <div className="anomaly-map" ref={mapArea} tabIndex={-1}>
-        <Section title={(focus==='All'?'Unusual locations':labels[focus])+' · '+place}>
+        <Section title={(focus==='All'?'Unusual areas':labels[focus])+' · '+place}>
           <div className="hot-split">
             <div><AnomalyMap key={key} region={region} district={district} focus={focus} rows={shown} selected={selected} select={choose} clearSelection={()=>pick(undefined)}/></div>
             {selected && <ComparisonPanel key={selected.id} row={selected} all={data.rows} close={()=>pick(undefined)}/>}
@@ -77,8 +77,8 @@ function Dashboard({data}:{data:Dataset}) {
     </div>}
     {!!shown.length && <AnomalyTable key={key} rows={shown} select={choose} selected={selected}/>}
     <details className="interpretation"><summary>How unusual performance is identified</summary>
-      <p>Isolation Forest (IF-A) screened the national set of analysed locations for unusual combinations of download speed, upload speed and delay. The saved 5% screening flag and direction determine the categories. Changing filters preserves these national results.</p>
-      <p>Typical locations are unflagged. Locations with too few measurements are excluded. The local comparison (IF-C) provides additional context where available. Each location counts once regardless of its size or number of tests.</p>
+      <p>Isolation Forest (IF-A) screened the national set of analysed areas for unusual combinations of download speed, upload speed and delay. The saved 5% screening flag and direction determine the categories. Changing filters preserves these national results.</p>
+      <p>Typical areas are unflagged. Areas with too few measurements are excluded. The local comparison (IF-C) provides additional context where available. Each area counts once regardless of its size or number of tests.</p>
     </details>
   </div>
 }

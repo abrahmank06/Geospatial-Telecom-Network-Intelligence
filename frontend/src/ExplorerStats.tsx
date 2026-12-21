@@ -19,8 +19,8 @@ export function Histogram({ rows, metric, select }: { rows: Place[]; metric: Met
     const palette = reliability ? confidence : [performanceScale[0], performanceScale[4], confidence[0]]
     return <Distribution controls={tabs} title={metrics[metric] + ' breakdown'} rows={groups.map((label,i) => ({
       label, color: palette[i], count: rows.filter(row => reliability ? row.reliability === label : row.profile === label.toLowerCase()).length,
-    }))} total={rows.length} scope="selected locations" note={reliability
-      ? 'Very low reliability falls below the modelling threshold.' : 'Percentages include all selected locations, including any without a profile.'} />
+    }))} total={rows.length} scope="selected areas" note={reliability
+      ? 'Very low reliability falls below the modelling threshold.' : 'Percentages include all selected areas, including any without a profile.'} />
   }
   const values = sortedValues(rows,metric)
   const mid = quantile(values,0.5)
@@ -35,7 +35,7 @@ export function Histogram({ rows, metric, select }: { rows: Place[]; metric: Met
   return <Section title={metrics[metric] + ' distribution'}>
     {tabs}
     <div className="histogram">
-      <p>{format(rows.length)} locations · Median <strong>{display(mid)} {unit(metric)}</strong></p>
+      <p>{format(rows.length)} areas · Median <strong>{display(mid)} {unit(metric)}</strong></p>
       <svg viewBox="0 0 360 183" aria-hidden="true">
         {(peak > 1 ? [0,Math.floor(peak/2)/peak,1] : [0,1]).map(p => <g key={p}>
           <path d={'M39 ' + (146-p*124) + 'h312'} stroke="#d1d5df" />
@@ -43,7 +43,7 @@ export function Histogram({ rows, metric, select }: { rows: Place[]; metric: Met
         </g>)}
         {counts.map((n,i) => <g key={i}>
           <rect x={40+i*26} y={146-124*n/peak} width="24" height={124*n/peak} rx="2" fill="#7f9db4">
-            <title>{ranges[i]} {unit(metric)} · {format(n)} locations</title></rect>
+            <title>{ranges[i]} {unit(metric)} · {format(n)} areas</title></rect>
           {(i%3===0 || i===11) && <text x={39+i*26} y="164" textAnchor="middle">{i*step}{i===11 ? '+' : ''}</text>}
         </g>)}
         <path d={'M' + (39+26*mid/step) + ' 12v134'} stroke="#304db5" strokeWidth="2" strokeDasharray="4 2" />
@@ -51,7 +51,7 @@ export function Histogram({ rows, metric, select }: { rows: Place[]; metric: Met
       <p>Dashed line shows the median. The last bar includes all values from {11*step} {unit(metric)} upwards.</p>
       <details><summary>View counts by range</summary>
         <p>Range {display(values[0])}–{display(max)} {unit(metric)}</p>
-        <ul>{ranges.map((label,i) => <li key={i}>{label} {unit(metric)} · {format(counts[i])} locations</li>)}</ul>
+        <ul>{ranges.map((label,i) => <li key={i}>{label} {unit(metric)} · {format(counts[i])} areas</li>)}</ul>
       </details>
     </div>
   </Section>
@@ -73,10 +73,10 @@ export function Districts({ rows, names, choose }: Props & { choose: (id:string)
   const key = order.key as 'count' | Numeric | 'name'
   districts.sort((a,b) => order.sign * (key === 'name' ? a.name.localeCompare(b.name) : a[key]-b[key]) || a.id.localeCompare(b.id))
   return <Section title="District comparison">
-    <p className="comparison-note">Median measurements by district. A small sample means fewer than 10 selected locations. Select a district to focus the map.
+    <p className="comparison-note">Median measurements by district. A small sample means fewer than 10 selected areas. Select a district to focus the map.
       <span className="scroll-note">Scroll sideways to compare all metrics.</span></p>
     <div role="region" tabIndex={0} className="comparison district-scroll" aria-label="District medians">
-      <table><thead><tr>{Object.entries({name:'District',count:'Locations',down:'Download (Mbps)',up:'Upload (Mbps)',latency:'Latency (ms)'}).map(([k,label]) =>
+      <table><thead><tr>{Object.entries({name:'District',count:'Areas',down:'Download (Mbps)',up:'Upload (Mbps)',latency:'Latency (ms)'}).map(([k,label]) =>
         <th key={k} scope="col" aria-sort={key !== k ? undefined : order.sign === 1 ? 'ascending':'descending'}>
           <button onClick={() => sort({key:k,sign:key===k ? -order.sign : k==='name' ? 1 : -1})}>
             {label} {key===k ? order.sign===1 ? '↑' : '↓' : '↕'}</button></th>)}</tr></thead>
@@ -98,7 +98,7 @@ function Measurements({ rows, names }: Props) {
       {format(start+1)}–{format(Math.min(start+20,rows.length))} of {format(rows.length)}
       <button disabled={start+20>=rows.length} onClick={() => setPage(page+1)}>Next</button></div>
     <div className="comparison" tabIndex={0} role="region" aria-label="Individual measurements">
-      <table><thead><tr>{['Location ID','District','Download (Mbps)','Upload (Mbps)','Latency (ms)','Confidence'].map(label =>
+      <table><thead><tr>{['Area ID','District','Download (Mbps)','Upload (Mbps)','Latency (ms)','Confidence'].map(label =>
         <th key={label}>{label}</th>)}</tr></thead><tbody>{rows.slice(start,start+20).map(r => <tr key={r.id}>
           <th scope="row">{r.id}</th><td>{names.get(r.district)}</td><td>{display(r.down)}</td><td>{display(r.up)}</td>
           <td>{display(r.latency)}</td><td>{r.reliability}</td></tr>)}</tbody></table>

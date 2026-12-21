@@ -196,6 +196,8 @@ h2, figcaption { font-size: 16px; letter-spacing: -.25px; font-weight: 600; padd
 .hot-detail header, .hot-value, .evidence-list div, .hot-search { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
 .hot-detail header { @apply sticky top-0 bg-surface text-ink; font-size:16px; font-weight:600; padding:12px 0; }
 .hot-detail button { @apply text-accent underline; font-size:14px; }
+.hot-detail .evidence-list span {overflow-wrap:anywhere}
+.hot-detail .evidence-list div+div {border-top:1px solid var(--color-line);padding-top:6px;margin-top:6px}
 .hot-detail h4 { @apply font-semibold text-ink; margin-top:14px; }
 .hot-detail li { list-style:disc; margin-left:18px; }
 .hot-detail details { margin-top:14px; }

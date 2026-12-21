@@ -4,11 +4,14 @@ Use charts to show comparisons, distributions and geographic differences. Label 
 
 | Saved concept | Viewer wording |
 |---|---|
-| Adaptive parent | Measured location |
+| Original zoom-16 cell | Measured tile |
+| Adaptive parent | Measured area, made up of one or more measured tiles |
+| Eligible adaptive parent | Analysed area, with Low or higher measurement confidence |
+| Hotspot | A group of nearby lower-performing measurements. Several tiles can come from one analysed area. |
 | Observation reliability | Measurement confidence, based on counts of tests and devices |
-| Lower profile | Lower performance compared with other analysed locations across Pakistan |
+| Lower profile | Lower performance compared with other analysed areas across Pakistan |
 | Adverse anomaly | Unusually poor performance |
-| Under ten distinct parents | Based on fewer than ten locations |
+| Under ten distinct parents | Based on fewer than ten analysed areas |
 | Investigation tags | Reasons to take a closer look |
 | Unknown population | Resident estimate unavailable |
 

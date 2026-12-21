@@ -40,7 +40,7 @@ export function matches(r:Item,keys:string[],all:boolean) {
 export const supportCount=(r:Item)=>Number(r.raw.distinct_parents)
 export function verification(r:Item) {
   if(!has(r,'tag_verify')) return 'No verification flag'
-  if(r.raw.hotspot_id) return r.raw.distinct_parents_low+' of '+supportCount(r)+' contributing locations have Low confidence.'
+  if(r.raw.hotspot_id) return r.raw.distinct_parents_low+' of '+supportCount(r)+' contributing areas have Low confidence.'
   const triggers=[has(r,'tag_multi_metric') && 'multiple issues',has(r,'any_extreme') && 'an extreme measure',
     has(r,'adverse_anomaly') && 'unusually poor performance',r.raw.network_profile==='Lower Network Performance' && 'lower performance']
   return 'Low confidence with '+triggers.filter(Boolean).join(', ')+'.'

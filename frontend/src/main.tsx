@@ -13,10 +13,10 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import './styles.css'
 
 const pages = [
-  { path: '/', title: 'Overview', icon: LayoutDashboard, description: 'Mobile network performance across measured locations in Pakistan.' },
-  { path: '/network-explorer', title: 'Network Explorer', icon: MapPinned, description: 'Explore download speed, upload speed and latency at measured locations.' },
-  { path: '/hotspots', title: 'Performance Hotspots', icon: RadioTower, description: 'Find areas where nearby locations show lower network performance.' },
-  { path: '/anomalies', title: 'Unusual Performance', icon: Activity, description: 'See which locations stand out and why.' },
+  { path: '/', title: 'Overview', icon: LayoutDashboard, description: 'Mobile network performance across measured areas in Pakistan.' },
+  { path: '/network-explorer', title: 'Network Explorer', icon: MapPinned, description: 'Explore download speed, upload speed and latency across measured areas.' },
+  { path: '/hotspots', title: 'Performance Hotspots', icon: RadioTower, description: 'Find clusters of nearby measurements showing lower network performance.' },
+  { path: '/anomalies', title: 'Unusual Performance', icon: Activity, description: 'See which areas stand out and why.' },
   { path: '/investigations', title: 'Investment Opportunities', icon: ScanSearch, description: 'Find areas to assess for network upgrades. Costs, capacity and financial returns still need local review.' },
   { path: '/methodology', title: 'About the Analysis', icon: BookOpen, description: 'Learn how the measurements were collected, how results were compared and where evidence is limited.' },
 ]
@@ -57,7 +57,7 @@ function OverviewPage() {
       {scope !== 'PAK' && <button onClick={() => choose('PAK')}>View all Pakistan</button>}
     </div>
     <dl className="stats" aria-label={data.name} aria-live="polite">
-      <Statistic label="Analysed locations" value={data.eligible.toLocaleString('en-US')} icon={Grid2X2} />
+      <Statistic label="Analysed areas" value={data.eligible.toLocaleString('en-US')} icon={Grid2X2} />
       <Statistic label="Lower performance" value={lowerShare(data)} icon={TrendingDown} />
       <Statistic label="Primary hotspots" value={String(data.primary_count)} icon={RadioTower} />
       <Statistic label="Unusually poor performance" value={String(data.adverse)} icon={Activity} />
@@ -65,7 +65,7 @@ function OverviewPage() {
     <Section title={'Network performance · ' + data.name}>
       <Suspense fallback={<p role="status">Loading map…</p>}><PakistanMap key={scope} scope={scope} resetScope={() => choose('PAK')} /></Suspense>
     </Section>
-    <Notice>Lower performance is relative to other locations across Pakistan. Blank areas may have no measurements or be hidden by map filters. The map cannot tell us where service is unavailable.</Notice>
+    <Notice>Lower performance is relative to other areas across Pakistan. Blank areas may have no measurements or be hidden by map filters. The map cannot tell us where service is unavailable.</Notice>
     <div className="overview-charts">
       <Coverage data={data} />
       <OverviewDistribution data={data} />
@@ -73,10 +73,10 @@ function OverviewPage() {
     <RegionalProfiles rows={rows} selected={scope} choose={choose} />
     <Comparison regions={rows.slice(1)} selected={scope} choose={choose} />
     <details className="interpretation"><summary>Understanding these results</summary>
-      <p>Testing varies by area. Of {data.parents.toLocaleString('en-US')} measured locations in {data.name},
+      <p>Testing varies by area. Of {data.parents.toLocaleString('en-US')} measured areas in {data.name},
         {' '}{(data.parents - data.eligible).toLocaleString('en-US')} had too few measurements for analysis.
-        The lower performance percentage uses only analysed locations.</p>
-      <p>Each location belongs to the region of its dominant district. Coverage uses the individual measured tiles assigned to the region.
+        The lower performance percentage uses only analysed areas.</p>
+      <p>Each area belongs to the region of its dominant district. Coverage uses the individual measured tiles assigned to the region.
         {' '}These figures describe where tests took place. They cannot tell us where mobile service is available.</p>
       <NavLink to="/methodology">About the Analysis</NavLink>
     </details>

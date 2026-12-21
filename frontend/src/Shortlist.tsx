@@ -11,7 +11,7 @@ export function Shortlist({hot,candidates,districts,district,choose,ids,toggle}:
   const ranked=districts.filter(d=>(!district||d.id===district)&&reach.has(d.id)).sort((a,b)=>reach.get(b.id)!-reach.get(a.id)!)
   return <div className="review-grid">
     <Section title="Residents in candidate areas by district">
-      <p>{hot?'Measured tiles split cross-border hotspots between districts. Totals above cover whole hotspots.':'Each location counts in its main district.'} Select a district to focus.</p>
+      <p>{hot?'Measured tiles split cross-border hotspots between districts. Totals above cover whole hotspots.':'Each area counts in its main district.'} Select a district to focus.</p>
       <div className="reach-list" role="region" aria-label="Residents by district" tabIndex={0}>{ranked.map(d=><button key={d.id} className="reach-row" onClick={()=>choose(d.id)}>
         <span>{d.name}</span><strong>{fmt(reach.get(d.id)!)}</strong>
         <i><i className="review-bar" style={{width:100*reach.get(d.id)!/reach.get(ranked[0].id)!+'%'}}/></i>

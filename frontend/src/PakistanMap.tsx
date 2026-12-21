@@ -34,18 +34,18 @@ function Legend({ view, grouped }: { view: ExplorerMap; grouped: boolean }) {
   if (metric === 'profile' || metric === 'reliability') {
     const profile = metric === 'profile'
     return <>
-      {grouped && <><span>{profile ? 'Lower share among analysed locations' : 'Share meeting Low or above'}</span>
+      {grouped && <><span>{profile ? 'Lower share among analysed areas' : 'Share meeting Low or above'}</span>
         {bands(profile ? performanceScale : blues, ['0–20%', '20–40%', '40–60%', '60–80%', '80–100%'])}</>}
-      <span>{grouped ? 'Individual locations' : metrics[metric]}</span>
+      <span>{grouped ? 'Individual areas' : metrics[metric]}</span>
       {profile ? bands([colors[0], colors[4], confidence[0]], ['Higher','Lower','Insufficient']) : bands(confidence, [...levels])}
-      {grouped && <span>Grey groups have no qualifying locations.</span>}
+      {grouped && <span>Grey groups have no qualifying areas.</span>}
     </>
   }
   const { cuts, colors: palette } = scales[metric]
   const edges = cuts.map(v => v.toFixed(2))
   return <><span>{metrics[metric]} ({unit(metric)})</span>
     {bands(palette, ['< ' + edges[0], ...edges.slice(1).map((end,i) => edges[i] + '–' + end), '≥ ' + edges[3]])}
-    <span>Fixed national bands. {grouped ? 'Groups show medians. Larger circles include more locations.' : 'Each colour represents one location’s measurement.'}</span></>
+    <span>Fixed national bands. {grouped ? 'Groups show medians. Larger circles include more areas.' : 'Each colour represents one area’s measurement.'}</span></>
 }
 
 export type MapOverlay = { district: string; attach: (map: Map) => void; legend: React.ReactNode }
@@ -58,11 +58,16 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots, ove
   const [status, setStatus] = useState('Loading boundaries…')
   const [error, setError] = useState('')
   const [grouped, setGrouped] = useState(true)
+  const [edges,setEdges]=useState(true)
   const [mode, setMode] = useState<Mode>('dots')
   const [selection, select] = useState<Selection>()
   const [visible, setVisible] = useState<Visibility>({ higher: true, lower: true, insufficient: !!explorer })
   const updateLayers = useRef<ReturnType<typeof addPerformance> | null>(null)
   const focusHotspot = useRef<ReturnType<typeof addHotspots> | null>(null)
+  useEffect(()=>{
+    if(!status && hotspots && map.current?.getLayer('tile-edges'))
+      map.current.setLayoutProperty('tile-edges','visibility',edges?'visible':'none')
+  },[status,edges,!!hotspots])
   useEffect(() => {
     if (!status && hotspots && focusHotspot.current)
       map.current?.setFilter('analysed', hotspots.excludeLimited ? ['==', 'limited', false] : null)
@@ -218,18 +223,22 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots, ove
   }, [attempt, scope, explorer?.rows, district, hotspots?.rows, overlay?.attach])
 
   return <>
-    {!explorer && !hotspots && !overlay && <div className="profile-controls" role="group" aria-label="Visible locations">
+    {!explorer && !hotspots && !overlay && <div className="profile-controls" role="group" aria-label="Visible areas">
       {(Object.keys(profiles) as (keyof Visibility)[]).map(key =>
         <label key={key}>
           <input type="checkbox" checked={visible[key]} onChange={() => setVisible(old => ({ ...old, [key]: !old[key] }))} />
           <span style={{ background: profiles[key].color }} />{profiles[key].name}
         </label>)}
     </div>}
+    {hotspots?.geometry && <div className="profile-controls">
+      <label><input type="checkbox" checked={edges} onChange={e=>setEdges(e.target.checked)}/>Show tile boundaries</label>
+      <span>Hover or tap a tile to see its ID, area and test count.</span>
+    </div>}
     <div className="map-inspection">
     <MapContainer>
     <div className="map-canvas" ref={container} />
     {!status && !error && !Object.values(visible).some(Boolean) &&
-      <p className="map-message" role="status">Select a category to show locations.</p>}
+      <p className="map-message" role="status">Select a category to show areas.</p>}
     {!status && <div className="map-tools" role="group" aria-label="Map controls">
       <button aria-label="Zoom in" title="Zoom in" onClick={() => map.current?.zoomIn({}, { controlZoom: true })}><Plus size={19} /></button>
       <button aria-label="Zoom out" title="Zoom out" onClick={() => map.current?.zoomOut({}, { controlZoom: true })}><Minus size={19} /></button>
@@ -253,18 +262,18 @@ export default function PakistanMap({ scope, resetScope, explorer, hotspots, ove
     <div className="map-key" aria-live="polite">
       {explorer && <Legend view={explorer} grouped={grouped} />}
       {overlay ? overlay.legend : hotspots ? hotspots.geometry ? <span>Blue tiles show the measured footprint of {hotspots.selected?.hotspot_id}. Gaps are outside this hotspot.</span>
-        : <><span>● 10 or more locations { !hotspots.excludeLimited && '　○ Fewer than 10' }</span>
+        : <><span>● 10 or more areas { !hotspots.excludeLimited && '　○ Fewer than 10' }</span>
           <span>Each circle is one hotspot. Zoom in to separate nearby markers.</span></>
-      : mode === 'areas' ? <span>Select a measured tile to inspect its location. Blank areas have no visible measurements.</span>
+      : mode === 'areas' ? <span>Select a measured tile to inspect its area. Blank areas have no visible measurements.</span>
       : mode === 'loading' ? <span>Loading measured footprints…</span>
       : mode === 'failed' ? <span>Showing dots. Footprints unavailable. <button onClick={() => updateLayers.current?.refresh()}>Retry</button></span>
-      : explorer ? <span>{grouped ? 'Select a group to zoom in.' : 'Select a location to inspect it.'}</span>
+      : explorer ? <span>{grouped ? 'Select a group to zoom in.' : 'Select an area to inspect it.'}</span>
       : grouped && visible.higher && visible.lower ? <>
         <span>Lower performance share</span>
         <div className="share-scale">{colors.map((color, i) =>
           <span key={color}><i style={{ background: color }} />{i * 20}–{(i + 1) * 20}%</span>)}</div>
-        <span>Larger circles group more locations. Select a group to zoom in.</span>
-      </> : <span>{grouped ? 'Circles group locations in the selected categories.' : 'Each dot represents one measured location.'}</span>}
+        <span>Larger circles group more areas. Select a group to zoom in.</span>
+      </> : <span>{grouped ? 'Circles group areas in the selected categories.' : 'Each dot represents one measured area.'}</span>}
     </div>
   </>
 }

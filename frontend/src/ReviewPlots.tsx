@@ -38,7 +38,7 @@ function Bubbles({rows,ids,toggle,highlight,cutoff,hot}:Props){
     const ring=(id:string,color:string,items:Screened[],width:number)=>({id,type:'scatter',silent:true,
       itemStyle:{color:'transparent',borderColor:color,borderWidth:width,opacity:1},
       data:items.filter(r=>r.population!==null).map(r=>({value:[r.severity,r.population],symbolSize:Math.min(23,5+Math.sqrt(r.tests)*0.55)+width*2}))})
-    plot.current!.setOption({series:[ring('front','#912b91',highlight?rows.filter(trade):[],2),ring('selected','#161e37',rows.filter(r=>ids.includes(r.id)),4)]})
+    plot.current!.setOption({series:[ring('front','#007464',highlight?rows.filter(trade):[],2),ring('selected','#161e37',rows.filter(r=>ids.includes(r.id)),4)]})
   },[rows,ids,highlight])
   return <div ref={host} className="review-scatter" role="img" aria-label="Severity and estimated residents. Select points or use the results table below."/>
 }
@@ -54,7 +54,7 @@ export function ReviewPlots(props:Props & {district:string;region:string;clear:(
       'circle-color':['get','color'],'circle-stroke-color':'white','circle-stroke-width':0.7}})
     for(const layer of ['front','selected'])m.addLayer({id:layer,source:'review',type:'circle',filter:['==','id',''],
       paint:{'circle-radius':layer==='front'?8:11,'circle-color':'transparent','circle-stroke-width':3,
-      'circle-stroke-color':layer==='front'?'#912b91':'#161e37'}})
+      'circle-stroke-color':layer==='front'?'#007464':'#161e37'}})
     const tip=new Popup({closeButton:false,focusAfterOpen:false,offset:10})
     m.on('mousemove','analysed',e=>{
       const p=e.features?.[0]?.properties
@@ -74,16 +74,16 @@ export function ReviewPlots(props:Props & {district:string;region:string;clear:(
   return <>
     <div className="review-key">
       <label><input type="checkbox" checked={highlight} onChange={change}/> Highlight trade-offs</label>
-      {highlight&&<span>🟣 {fmt(rows.filter(trade).length)} on the national frontier</span>}
+      {highlight&&<span><i className="trade-ring" aria-hidden/>{fmt(rows.filter(trade).length)} on the national frontier</span>}
     </div>
     <div className="review-grid">
-      <Section title={hot?'Hotspot centres':'Location map'}>
+      <Section title={hot?'Hotspot centres':'Area map'}>
         <PakistanMap scope={region} resetScope={clear} overlay={{district,attach,legend:<span>Select dots to compare. Fit the map to clear selections.</span>}}/>
       </Section>
       <Section title="Investment opportunity matrix">
         <Bubbles {...props}/>
-        <p>The upper right shows severe performance problems in more populated areas. Dashed lines mark severity {severityCutoff} and about {fmt(props.cutoff)} residents. Purple points show where further testing is required. Larger bubbles mean more tests. {hot?'Each step up represents 10 times as many residents.':'Unknown populations are omitted.'}</p>
-        {highlight&&<p>Purple rings mark cases where no other national result in this group is at least as severe and as populous, with a higher value on at least one measure. Filters keep the original comparison.</p>}
+        <p>The upper right shows severe performance problems in more populated areas. Dashed lines mark severity {severityCutoff} and about {fmt(props.cutoff)} residents. Red marks shortlist candidates. Purple means further testing is required. Larger bubbles mean more tests. {hot?'Each step up represents 10 times as many residents.':'Unknown populations are omitted.'}</p>
+        {highlight&&<p>Green rings highlight trade-offs. No other result in the national group is higher on one axis and at least as high on the other. Filtering keeps that national comparison.</p>}
       </Section>
     </div>
   </>

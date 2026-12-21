@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Info, type LucideIcon } from 'lucide-react'
 
 export const warnings = {
-  support: 'Fewer than ten locations contribute to this hotspot. A single location can change its percentage substantially.',
+  support: 'Fewer than ten areas contribute to this hotspot. A single area can change its percentage substantially.',
   removal: 'The Jhal Magsi result changes when one measured tile is removed.',
   population: 'Some resident estimates are unavailable. Totals include known estimates only.',
   boundaries: 'The publication date and reuse permissions for these boundaries still need confirmation.',

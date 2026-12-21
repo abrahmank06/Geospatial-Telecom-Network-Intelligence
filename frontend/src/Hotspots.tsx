@@ -8,7 +8,7 @@ import PakistanMap from './PakistanMap'
 import { Section, Statistic } from './ui'
 import { HotspotCharts } from './ViewerCharts'
 
-const fields = ['Hotspot','Locations','Measured tiles','Est. residents','Area (km²)','Unusually poor performance']
+const fields = ['Hotspot','Analysed areas','Measured tiles','Est. residents','Footprint (km²)','Unusually poor performance']
 const score = (h:Hotspot,column:number) => [0,support(h),h.original_measured_tiles,h.population,h.measured_area_km2,h.adverse_pct][column]
 
 function Directory({rows,choose}: {rows:Hotspot[];choose:(id:string)=>void}) {
@@ -31,7 +31,7 @@ function Directory({rows,choose}: {rows:Hotspot[];choose:(id:string)=>void}) {
           {label} {order.column===column?order.sign===1?'↑':'↓':'↕'}</button></th>)}</tr></thead>
         <tbody>{matches.map(h=><tr key={h.hotspot_id}>
           <th scope="row"><button onClick={()=>choose(h.hotspot_id)}>{h.hotspot_id}</button></th>
-          <td>{number(support(h))}{h.support_warning_lt10 && <small>Few locations</small>}</td>
+          <td>{number(support(h))}{h.support_warning_lt10 && <small>Few areas</small>}</td>
           <td>{number(h.original_measured_tiles)}</td><td>{residents(h.population)}</td><td>{h.measured_area_km2.toFixed(2)}</td>
           <td>{h.adverse_parents} of {support(h)} ({h.adverse_pct.toFixed(1)}%)</td>
         </tr>)}</tbody></table>
@@ -65,13 +65,13 @@ function CatalogueView({method}: {method:Catalogue}) {
       <Statistic label="Hotspots" value={number(rows.length)} icon={MapPinned}/>
       <Statistic label="Measured tiles" value={number(rows.reduce((s,r)=>s+r.original_measured_tiles,0))} icon={Grid2X2}/>
       <Statistic label="Estimated residents" value={residents(population)} icon={Users}/>
-      <Statistic label="Based on few locations" value={number(limited)} icon={CircleAlert}/>
+      <Statistic label="Based on few areas" value={number(limited)} icon={CircleAlert}/>
     </dl>
     <div ref={map} tabIndex={-1} className="hot-map">
       <Section title={h ? 'Measured footprint · '+id : 'Hotspots across Pakistan'}>
         {!h && <div className="profile-controls">
           <label><input type="checkbox" checked={excludeLimited} disabled={!limited}
-            onChange={event=>setExcludeLimited(event.target.checked)} />Hide hotspots with fewer than 10 locations</label>
+            onChange={event=>setExcludeLimited(event.target.checked)} />Hide hotspots with fewer than 10 areas</label>
           <span role="status">{rows.length-(excludeLimited?limited:0)} of {rows.length} hotspots on map</span>
         </div>}
         <div className="hot-split">
@@ -87,7 +87,7 @@ function CatalogueView({method}: {method:Catalogue}) {
     <details className="interpretation" onToggle={e=>showSensitivity(e.currentTarget.open)}>
       <summary>Detection method and sensitivity</summary>
       <p>{method==='primary'
-        ? 'Parent-aware DBSCAN (Experiment D) requires at least five distinct lower-performing locations within 3 km of a core tile.'
+        ? 'Parent-aware DBSCAN (Experiment D) requires at least five distinct lower-performing areas within 3 km of a core tile.'
         : 'HDBSCAN (Experiment E) detects clusters at varying densities using a minimum cluster size of 10 and a minimum samples setting of 3.'}</p>
       {sensitivity && <Sensitivity method={method} />}
     </details>
@@ -102,8 +102,8 @@ export default function Hotspots() {
       <button aria-pressed={method==='exploratory'} onClick={()=>setMethod('exploratory')}>Exploratory hotspots</button>
     </div>
     <p className="hot-intro">{method==='primary'
-      ? 'These hotspots show where lower network performance appears at several nearby locations.'
-      : 'This view looks for lower performance where measured locations are clustered closely or spread farther apart. Some areas overlap with primary hotspots, so the totals cannot be added together.'}</p>
+      ? 'These hotspots show where lower network performance appears at several nearby areas.'
+      : 'This view looks for lower performance where measured areas are clustered closely or spread farther apart. Some areas overlap with primary hotspots, so the totals cannot be added together.'}</p>
     <CatalogueView method={method} key={method} />
   </div>
 }
