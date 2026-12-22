@@ -89,24 +89,26 @@ async function tileExample(){
   return example
 }
 
-export function TileExample(){
+export function TileExample({compare=false}:{compare?:boolean}){
   const {result,pending}=useLoad(tileExample)
   if(!result)return pending
   const ids=[...new Set(result.map(t=>t.adaptive_key))].sort()
-  return <div className="tile-example">
-    {[false,true].map(after=><div key={String(after)}>
-      <b>{after?ids.length+' areas':result.length+' original tiles'}</b>
+  const views=compare?['Zoom 16','Zoom 15','Adaptive']:['Zoom 16','Adaptive']
+  return <div className="tile-example" style={{gridTemplateColumns:'repeat('+views.length+',minmax(0,1fr))'}}>
+    {views.map(view=><div key={view}>
+      <b>{view}</b>
       <div className="tile-map">
         {result.map(t=>{
           const a=Number(t.source_quadkey[14]),b=Number(t.source_quadkey[15])
-          const group=ids.indexOf(t.adaptive_key)+1
-          return <span key={t.source_quadkey} className={after?'level-'+t.adaptive_key.length:''}
-            style={{gridColumn:1+2*(a%2)+b%2,gridRow:1+2*Math.floor(a/2)+Math.floor(b/2)}}>{after?group:t.tests}</span>
+          const group=view==='Adaptive'?ids.indexOf(t.adaptive_key)+1:a+1
+          const zoom=view==='Adaptive'?t.adaptive_key.length:15
+          return <span key={t.source_quadkey} className={view==='Zoom 16'?'':'level-'+zoom}
+            style={{gridColumn:1+2*(a%2)+b%2,gridRow:1+2*Math.floor(a/2)+Math.floor(b/2)}}>{view==='Zoom 16'?t.tests:group}</span>
         })}
       </div>
-      <small>{after?'Shared numbers form one area':'Tests per tile'}</small>
+      <small>{view==='Zoom 16'?'Tests per tile':(view==='Adaptive'?ids.length:4)+' areas'}</small>
     </div>)}
-    <p>North is up. Both maps contain the same {fmt(result.reduce((s,t)=>s+t.tests,0))} tests. Dark blue keeps individual tiles, medium blue groups nearby tiles and light blue groups the remainder. This example comes from grid {result[0].source_quadkey.slice(0,14)}.</p>
+    <p>Each view contains the same {fmt(result.reduce((s,t)=>s+t.tests,0))} tests. Matching group numbers identify tiles in the same area.{compare&&' Dark blue preserves individual tiles. Medium and light blue show progressively larger groups. Grid '+result[0].source_quadkey.slice(0,14)+', north up.'}</p>
   </div>
 }
 

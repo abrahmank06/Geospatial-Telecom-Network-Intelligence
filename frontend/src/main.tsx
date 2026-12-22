@@ -1,11 +1,11 @@
 import { useCallback, lazy, StrictMode, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
-import { Activity, BookOpen, CalendarDays, ChevronRight, Grid2X2, LayoutDashboard,
+import { Activity, BookOpen, Presentation as PresentationIcon, CalendarDays, ChevronRight, Grid2X2, LayoutDashboard,
   MapPinned, Menu, PanelLeftClose, PanelLeftOpen, RadioTower, ScanSearch, TrendingDown, X } from 'lucide-react'
 import { overview, type Overview } from './data'
-import { OverviewDistribution } from './Distribution'
-import { Coverage, Comparison, lowerShare } from './OverviewDetails'
+import { AdaptiveComposition, OverviewDistribution } from './Distribution'
+import { Comparison, lowerShare } from './OverviewDetails'
 import { RegionalProfiles } from './ViewerCharts'
 import { ErrorState, Loading, Notice, PageHeader, Section, Statistic } from './ui'
 import '@fontsource-variable/geist'
@@ -18,8 +18,8 @@ const pages = [
   { path: '/hotspots', title: 'Performance Hotspots', icon: RadioTower, description: 'Find clusters of nearby measurements showing lower network performance.' },
   { path: '/anomalies', title: 'Unusual Performance', icon: Activity, description: 'See which areas stand out and why.' },
   { path: '/investigations', title: 'Investment Opportunities', icon: ScanSearch, description: 'Find areas to assess for network upgrades. Costs, capacity and financial returns still need local review.' },
-  { path: '/presentation', title: 'Project Presentation', icon: BookOpen, description: '' },
-  { path: '/methodology', title: 'Method notes', icon: BookOpen, description: 'Learn how the measurements were collected, how results were compared and where evidence is limited.' },
+  { path: '/methodology', title: 'Model Selection & Limitations', icon: BookOpen, description: 'Compare the approaches we tested, why we chose each method and where the evidence is limited.' },
+  { path: '/presentation', title: 'Project Presentation', icon: PresentationIcon, description: '' },
 ]
 
 const Presentation = lazy(() => import('./Presentation'))
@@ -96,7 +96,7 @@ function OverviewPage({ onSettled }: { onSettled?: () => void }) {
     </Section>
     <Notice>Lower performance is relative to other areas across Pakistan. Blank areas may have no measurements or be hidden by map filters. The map cannot tell us where service is unavailable.</Notice>
     <div className="overview-charts">
-      <Coverage data={data} />
+      <AdaptiveComposition data={data} />
       <OverviewDistribution data={data} />
     </div>
     <RegionalProfiles rows={rows} selected={scope} choose={choose} />
@@ -105,7 +105,7 @@ function OverviewPage({ onSettled }: { onSettled?: () => void }) {
       <p>Testing varies by area. Of {data.parents.toLocaleString('en-US')} measured areas in {data.name},
         {' '}{(data.parents - data.eligible).toLocaleString('en-US')} had too few measurements for analysis.
         The lower performance percentage uses only analysed areas.</p>
-      <p>Each area belongs to the region of its dominant district. Coverage uses the individual measured tiles assigned to the region.
+      <p>Each area belongs to the region of its dominant district.
         {' '}These figures describe where tests took place. They cannot tell us where mobile service is available.</p>
       <NavLink to="/presentation">View presentation</NavLink>
     </details>
@@ -119,7 +119,7 @@ function Sidebar({ close, compact }: { close?: () => void; compact: boolean }) {
       {close && <button className="icon ml-auto" onClick={close} aria-label="Close navigation"><X /></button>}
     </div>
     <nav aria-label="Main">
-      {pages.filter(page=>page.path!=='/methodology').map(({ path, title, icon: Icon }) => <NavLink key={path} to={path} end onClick={close}
+      {pages.map(({ path, title, icon: Icon }) => <NavLink key={path} to={path} end onClick={close}
         aria-label={title} title={compact ? title : undefined}>
         <Icon aria-hidden size={19} />{!compact && title}
       </NavLink>)}

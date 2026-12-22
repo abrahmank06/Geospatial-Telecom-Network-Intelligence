@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { levels, type Overview } from './data'
+import {useLoad} from './useLoad'
+import { centroids, levels, type Overview } from './data'
 import { ChartContainer } from './ui'
 import { confidence, performanceScale } from './metrics'
 
@@ -47,6 +48,46 @@ export function Distribution({ title, rows, total, scope, note, controls }: {
   </ChartContainer>
 }
 
+function AreaDonut({rows,total}:{rows:{label:string;count:number;color:string}[];total:number}){
+  return !total ? <p>No areas in this selection.</p> : <div className="donut-layout">
+  <div className="donut">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      {rows.map(({label,count,color},i) => {
+        const start = rows.slice(0,i).reduce((sum,row) => sum + row.count, 0)
+        return count > 0 && <circle key={label} cx="50" cy="50" r="41" pathLength="100"
+          transform="rotate(-90 50 50)" fill="none" stroke={color} strokeWidth="16"
+          strokeDasharray={100*count/total + ' 100'} strokeDashoffset={-100*start/total} />
+      })}
+    </svg>
+    <div><strong>{total.toLocaleString('en-US')}</strong>areas</div>
+  </div>
+  <ul>{rows.map(({label,count,color}) => <li key={label}>
+    <i aria-hidden style={{background:color}}/><span>{label}</span>
+    <strong>{count.toLocaleString('en-US')}</strong><small>{(100*count/total).toFixed(1)}%</small>
+  </li>)}</ul>
+</div>
+}
+
+export function AdaptiveComposition({data}:{data:Overview}){
+  const {result,pending}=useLoad(centroids)
+  const rows=[16,15,14].map((zoom,i)=>({label:'Zoom '+zoom,count:0,color:confidence[3-i]}))
+  if(result)for(const area of result){
+    if(data.id!=='PAK'&&area.region!==data.id)continue
+    const row=rows[16-area.id.length]
+    if(row)row.count++
+  }
+  const matches=rows.reduce((sum,row)=>sum+row.count,0)===data.parents
+  return <div className="adaptive-chart">
+    <ChartContainer title="Adaptive units by zoom level">
+      <div className="distribution" aria-live="polite">
+        <p>Measured areas in {data.name}</p>
+        {!result?pending:matches?<AreaDonut rows={rows} total={data.parents}/>:<p role="alert">Zoom counts unavailable.</p>}
+        <p>Zoom 16 keeps individual tiles. Zoom 15 and 14 group the remaining tiles. Each unit counts once, regardless of its size.</p>
+      </div>
+    </ChartContainer>
+  </div>
+}
+
 export function OverviewDistribution({ data }: { data: Overview }) {
   const [profiles, setProfiles] = useState(false)
   const total = profiles ? data.eligible : data.parents
@@ -65,23 +106,7 @@ export function OverviewDistribution({ data }: { data: Overview }) {
     <ChartContainer title="Area breakdown">
       <div className="distribution" aria-live="polite">
         <p>{scope} areas in {data.name}</p>
-        {!total ? <p>No areas in this selection.</p> : <div className="donut-layout">
-          <div className="donut">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              {rows.map(({label,count,color},i) => {
-                const start = rows.slice(0,i).reduce((sum,row) => sum + row.count, 0)
-                return count > 0 && <circle key={label} cx="50" cy="50" r="41" pathLength="100"
-                  transform="rotate(-90 50 50)" fill="none" stroke={color} strokeWidth="16"
-                  strokeDasharray={100*count/total + ' 100'} strokeDashoffset={-100*start/total} />
-              })}
-            </svg>
-            <div><strong>{total.toLocaleString('en-US')}</strong>areas</div>
-          </div>
-          <ul>{rows.map(({label,count,color}) => <li key={label}>
-            <i aria-hidden style={{background:color}}/><span>{label}</span>
-            <strong>{count.toLocaleString('en-US')}</strong><small>{(100*count/total).toFixed(1)}%</small>
-          </li>)}</ul>
-        </div>}
+        <AreaDonut rows={rows} total={total}/>
         <p>{profiles ? 'Only areas with Low or higher measurement confidence have a performance profile.'
           : 'Confidence reflects how many tests and devices contributed. Very low means there is too little evidence to classify performance.'}</p>
       </div>

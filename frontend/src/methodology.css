@@ -1,4 +1,33 @@
 .method-page {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:20px;line-height:1.55;container-type:inline-size}
+.method-page .model-tabs {padding:5px;background:white;border:1px solid var(--color-line);border-radius:9px;width:fit-content}
+.method-page .model-choice {display:flex;align-items:flex-start;gap:16px;background:linear-gradient(110deg,#edf3ff,white);border-left:4px solid var(--color-accent)}
+.model-choice>svg,.model-choice small,.budget-result b {color:var(--color-accent);font-weight:650}
+.model-choice>svg,.model-choice>a {flex:none}
+.model-choice>div {flex:1}
+.model-choice h2 {margin:4px 0 6px;font-size:20px}
+.model-choice p {max-width:100ch}
+.comparison-picker,.comparison-map figcaption,.comparison-map dl>div,.parent-demo {display:flex;align-items:center;gap:16px}
+.comparison-picker {margin:8px 0 16px}
+.comparison-picker select {padding:7px 12px;border:1px solid var(--color-line);border-radius:6px}
+.comparison-map {background:#f4f7fc;border-radius:10px;padding:14px 20px;margin-bottom:12px}
+.comparison-map figcaption,.comparison-map dl>div {justify-content:space-between}
+.comparison-map strong,.comparison-map dd {font:500 14px var(--font-mono);color:var(--color-accent)}
+.comparison-map svg {width:100%;height:clamp(215px,29vh,330px);margin:4px auto}
+.comparison-map dl>div {border-top:1px solid #dbe2ef;padding:5px 0}
+.parent-demo>div {flex:none;display:grid;grid-template-columns:repeat(4,15px);gap:2px;background:#edf3ff;padding:6px;border-radius:5px}
+.parent-demo i {height:15px;background:#5d80ce;border-radius:2px}
+.method-page .decision-table tr>* {text-align:left;padding:12px;font-size:14px}
+.decision-table th:first-child {width:22%}
+.decision-table .selected {background:#edf3ff;color:#233e98}
+.compare-bars {display:grid;gap:14px;margin:10px 0 18px}
+.compare-bars>div {display:grid;grid-template-columns:32% 1fr 60px;gap:14px;align-items:center}
+.compare-bars span {min-width:8ch}
+.compare-bars>div>div {background:var(--color-porcelain);border-radius:4px}
+.compare-bars i {display:block;height:14px;background:#7999ce;border-radius:4px}
+.compare-bars i.chosen {background:var(--color-accent)}
+.compare-bars b {text-align:right;font:500 14px var(--font-mono)}
+.score-curve {width:100%;font-size:12px;text-anchor:middle}
+.budget-result b {font-size:28px}
 .method-page .panel {padding:20px;min-width:0}
 .method-page h2 {padding:0;margin-bottom:14px}
 .method-page p,.method-page small,.method-page li {color:var(--color-muted)}

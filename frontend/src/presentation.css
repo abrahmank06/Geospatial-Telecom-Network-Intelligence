@@ -8,31 +8,35 @@
 .deck button svg,.deck footer svg {width:20px}
 .deck article {background:white;border:1px solid var(--color-line);border-radius:20px;overflow:auto}
 .deck .deck-dark {background:radial-gradient(ellipse at 79% 44%,#2e50b6,transparent 60%),#132663;color:white}
-.slide-body {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding:4vw 5vw;min-height:100%;max-width:1600px;margin:auto}
+.slide-body {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding:min(4vw,4vh) 5vw;min-height:100%;max-width:1600px;margin:auto}
 .deck .edition {color:var(--color-accent);line-height:1.6}
 .deck-dark .edition,.deck-dark .deck-number {color:#9af4e6}
 .deck h1 {font-size:clamp(36px,4.5vw,80px);text-wrap:balance}
-.slide-text p {max-width:44ch;font-size:clamp(17px,1.45vw,26px);color:var(--color-muted)}
-.deck-dark p,.deck-dark .method-page p,.deck-dark small {color:#e0eaff}
+.slide-text ul {max-width:44ch;font-size:clamp(17px,1.45vw,26px);color:var(--color-muted)}
+.slide-text ul {list-style:disc;padding-left:1.2em}
+.slide-text li+li {margin-top:.65em}
+.slide-text li::marker {color:var(--color-accent)}
+.deck-dark li::marker {color:#9af4e6}
+.deck-dark .slide-text ul,.deck-dark p,.deck-dark .method-page p,.deck-dark small {color:#e0eaff}
 .slide-visual {font-size:clamp(15px,1.28vw,22px);min-width:0}
-.slide-visual>svg,.stack svg {width:100%;max-height:53dvh}
+.slide-visual>svg {width:100%;max-height:53dvh}
 .slide-visual small {display:block;margin-top:12px;font-size:.86em;line-height:1.55}
-.slide-visual .method-page {margin:0}
-.slide-visual .tile-example {font-size:clamp(13px,1.16vw,21px)}
-.slide-visual .tile-map span {color:var(--color-ink)}
-.slide-visual .tile-map .level-16 {color:white}
-.slide-visual .layer-switch {padding:0}
+.grouping {text-align:center;color:var(--color-muted)}
+.grouping-pair {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1vw;border-bottom:1px solid var(--color-line);padding-bottom:1.2em;margin-bottom:1em}
+.grouping-pair div svg {width:min(11vw,18vh);margin:0 auto 1em}
+.grouping-pair>svg {width:3vw;height:3vw;color:var(--color-accent);margin-bottom:5em}
+.grouping strong {display:block;font-size:2em;line-height:1.2;color:var(--color-accent)}
+.confidence-strip {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:.88em}
+.confidence-strip div {background:#edf3ff;padding:.45em;border-radius:8px}
+.grouping .confidence-strip b {display:block;color:var(--color-accent)}
+.grouping small {margin:.5em 0 .8em}
+.grouping b {color:var(--color-ink)}
 .deck-list {display:grid;gap:12px}
 .deck-list>div {display:flex;align-items:center;gap:18px;padding:18px 20px;background:#f1f4ff;border-radius:12px}
-.deck-list>div:last-of-type:has(strong) {background:#dbf7f2}
 .deck-list b {display:block}
 .deck-list svg {color:var(--color-accent);width:30px;height:30px;flex:none}
-.deck-list strong {font:500 28px var(--font-mono);color:var(--color-accent);min-width:3ch}
 .deck-number {display:block;font:500 clamp(40px,5vw,84px) var(--font-mono);letter-spacing:-.05em}
 .slide-visual b+.deck-number {margin-top:24px}
-.slide-bars>div,.deck-percent {display:grid;grid-template-columns:1fr auto;gap:12px;margin:24px 0}
-.slide-bars>div>div,.deck-percent progress {grid-column:1/-1;width:100%;height:18px;border-radius:5px;overflow:hidden;background:#e5eaf5}
-.slide-bars i {display:block;height:100%;transform-origin:left}
 .deck footer {position:relative;padding:10px 0}
 .deck footer progress {position:absolute;top:0;width:100%;height:4px}
 .deck progress {accent-color:var(--color-accent)}
@@ -43,20 +47,19 @@
 .deck dialog>button {width:100%;text-align:left;justify-content:start;padding:9px 14px}
 .deck dialog button[aria-current] {background:#e2eaff}
 @media(prefers-reduced-motion:no-preference){
- .slide-body {animation:slide-in .35s ease-out}
- .slide-bars i {animation:bar-in .6s ease-out}
- .stack g,.deck-list>div {animation:slide-in .45s ease-out backwards}
+ .slide-body {animation:deck-fade .35s ease-out}
+ @keyframes deck-fade{from{opacity:0}}
+ .deck-list>div {animation:slide-in .45s ease-out backwards}
  .deck-list>div:nth-child(2){animation-delay:.1s}
  .deck-list>div:nth-child(3){animation-delay:.2s}
  @keyframes slide-in{from{opacity:0;transform:translateY(8px)}}
- @keyframes bar-in{from{transform:scaleX(0)}}
 }
 @media(max-width:800px){
  .deck {padding:0 12px}
  .slide-body {grid-template-columns:minmax(0,1fr);gap:22px;padding:24px 18px;align-content:center}
  .slide-visual {width:100%;max-width:460px;margin:auto}
  .deck h1 {margin:14px 0;font-size:clamp(32px,7vw,48px)}
- .slide-text p {font-size:16px}
+ .slide-text ul {font-size:16px}
  .deck header,.deck footer {min-height:56px}
  .deck header>div {gap:0}
  .deck header>div>a {font-size:12px;margin:0}

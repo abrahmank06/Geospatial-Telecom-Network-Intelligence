@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Link,useNavigate,useSearchParams} from 'react-router-dom'
 import {ArrowLeft,ArrowRight,Grid2X2,Maximize,Minimize,X} from 'lucide-react'
 import {Wordmark} from './Landing'
+import {severityCutoff} from './investigation'
 import {loadAtlas} from './Atlas'
 import {methodology} from './data'
 import {useLoad} from './useLoad'
@@ -15,18 +16,30 @@ async function loadDeck(){
 export type DeckData=Awaited<ReturnType<typeof loadDeck>>
 
 const slides=[
-  ['PakConnect · Q1 2025','Mapping Pakistan’s digital connectivity','Where do mobile connections struggle, and which places deserve a closer look? We studied speed tests across Pakistan from January to March 2025.'],
-  ['The problem','A national average hides local gaps','People run more tests in some places than others. A national average can give those places too much influence. A blank spot on the map tells us we lack evidence there.'],
-  ['Project objectives','Three questions guide the analysis','We compare areas across Pakistan, look for patterns that extend beyond a single test and identify places where a field investigation could be useful.'],
-  ['Data sources','What did we measure?','A speed test tells us how a connection performed at one point in time. We added population estimates and district boundaries to put those measurements in context.'],
-  ['Spatial integration','Putting the layers together','We filtered the global tiles to Pakistan, clipped the measured footprints at the boundary and matched them with districts. We estimated residents using the share of each population cell inside the footprint.'],
-  ['Adaptive aggregation','Keep detail where tests are plentiful','We retained well-supported tiles and combined nearby sparse ones in two steps. Each test counts once. The numbers on the right identify the final groups.'],
-  ['Preparing the data','Which areas can we compare?','Both test and device counts must meet the minimum. We modelled areas with Low or better confidence. Before clustering, we reduced the skew in download speed and delay, then put all three measures on comparable scales.'],
-  ['Network profiles · K-Means','Two patterns of performance','We grouped analysed areas by download speed, upload speed and latency. The profiles overlap, so a lower result alone cannot establish a service failure.'],
-  ['Performance hotspots · DBSCAN','Where do slower results cluster?','We mapped each lower-performing area back to its measured tiles. Counting distinct contributing areas prevents one large area from creating a hotspot by itself.'],
-  ['Unusual results · Isolation Forest','Which measurements stand out?','We set aside the most unusual 5% for review. Some were unusually strong. Others showed poor results or a mix of strengths and weaknesses.'],
-  ['Investment screening','Where should teams look first?','We screened primary hotspots for severe performance issues, high population exposure and reliable evidence. Smaller communities meeting the other criteria remain visible under targeted improvements.'],
-  ['Conclusion','A starting point for fieldwork','Test local conditions before committing funds. These estimates describe residents within measured areas. Subscriber counts, causes, network capacity and upgrade costs still need local evidence.']
+  ['PakConnect · Q1 2025','Mapping Pakistan’s digital connectivity',
+    'Mobile speed tests across Pakistan',
+    'January to March 2025',
+    'Local differences in speed and delay'],
+  ['Project objectives','Three questions guide the analysis',
+    'Compare network performance across districts',
+    'Find clusters of slower connections',
+    'Identify places for field checks'],
+  ['Data & preparation','From speed tests to measured areas',
+    'Combine Ookla tests, WorldPop estimates and district boundaries',
+    'Median Zoom 16 tile area in Pakistan ≈ 0.27 km²',
+    'Keep Moderate or Higher tiles at zoom 16 or 15. Group the rest at zoom 14.'],
+  ['Data mining','Three ways to spot a problem',
+    'Download speed — how fast data arrives',
+    'Upload speed — how fast data is sent',
+    'Latency — how long a response takes'],
+  ['Key findings','Where slower results cluster',
+    'Lower performance is relative to other measured areas',
+    'Hotspots require evidence from several nearby areas',
+    'Unusual results can occur outside hotspots too'],
+  ['Investment opportunities','Where should teams look first?',
+    'Severity score of '+severityCutoff+'/100 or higher',
+    'At least 10 contributing areas, with no more than half rated Low',
+    'Check demand, capacity and costs before investing']
 ]
 
 export default function Presentation(){
@@ -35,7 +48,7 @@ export default function Presentation(){
   const navigate=useNavigate()
   const page=Number(params.get('slide'))
   const index=Number.isInteger(page)&&page>=1&&page<=slides.length?page-1:0
-  const [section,title,copy]=slides[index]
+  const [section,title,...points]=slides[index]
   const [full,setFull]=useState(false)
   const [error,setError]=useState(false)
   const deck=useRef<HTMLDivElement>(null)
@@ -74,15 +87,15 @@ export default function Presentation(){
   }
   return <div className="deck" ref={deck}>
     <header><Wordmark/><div>
-      <Link to="/methodology">Method notes</Link>
+      <Link to="/methodology">Model Selection &amp; Limitations</Link>
       {document.fullscreenEnabled&&<button onClick={fullscreen} aria-label={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}</button>}
       <button onClick={exit} aria-label="Exit presentation"><X/></button>
     </div></header>
-    <article key={index} className={[0,5,8,11].includes(index)?'deck-dark':''} aria-label={'Slide '+(index+1)+' of '+slides.length}>
+    <article key={index} className={[0,4,5].includes(index)?'deck-dark':''} aria-label={'Slide '+(index+1)+' of '+slides.length}>
       <div className="slide-body">
         <div className="slide-text" aria-live="polite">
           <div className="edition">{section}</div>
-          <h1>{title}</h1><p>{copy}</p>
+          <h1>{title}</h1><ul>{points.map(point=><li key={point}>{point}</li>)}</ul>
           {last&&<Link className="deck-cta" to="/overview" state={{fromPresentation:true}}>Explore dashboard <ArrowRight size={18}/></Link>}
         </div>
         <div className="slide-visual">{result?<SlideVisual data={result} index={index}/>:pending}</div>

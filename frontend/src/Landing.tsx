@@ -31,7 +31,7 @@ export function Wordmark(){
 export default function Landing(){
   const {result,pending}=useLoad(loadAtlas)
   return <div className="landing">
-    <header><Wordmark/><Link to="/methodology">Method notes <ArrowUpRight size={16}/></Link></header>
+    <header><Wordmark/><Link to="/methodology">Model Selection &amp; Limitations <ArrowUpRight size={16}/></Link></header>
     <section className="cover">
       <div className="cover-copy">
         <div className="edition">Mobile networks · Q1 2025</div>

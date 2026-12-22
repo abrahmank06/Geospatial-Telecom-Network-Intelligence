@@ -2,7 +2,7 @@
 
 PakConnect maps mobile network performance across Pakistan for **Q1 2025**. It combines Ookla speed tests, WorldPop resident estimates and geoBoundaries administrative boundaries to identify places worth investigating. Each analysed area and hotspot can carry several tags explaining why it merits review.
 
-The [final notebook](notebooks/16_investigation_tagging.ipynb) contains the findings, maps, sensitivity analysis and validation results. The React and TypeScript app opens with a choice between the five dashboard views and a 12-slide presentation. Both use the verified local snapshot. See the [browser audit](frontend/STAGE_11.md) and [project status](PROJECT_STATUS.md).
+The [final notebook](notebooks/16_investigation_tagging.ipynb) contains the findings, maps, sensitivity analysis and validation results. The React and TypeScript app opens with a choice between the six dashboard views and a six-slide presentation. Both use the verified local snapshot. See the [browser audit](frontend/STAGE_11.md) and [project status](PROJECT_STATUS.md).
 
 ## Explore the dashboard
 
@@ -25,7 +25,7 @@ Open the local address printed by Vite. See [frontend instructions](frontend/REA
 | Performance Hotspots | Where do lower-performing measurements cluster? | [Measured tiles](frontend/screenshots/hotspot-tiles.png) |
 | Unusual Performance | Which areas stand out from the national sample? | [Anomaly comparison](frontend/screenshots/unusual.png) |
 | Investment Opportunities | Where should teams assess network upgrades? | [Shortlist and matrix](frontend/screenshots/investigations.png) |
-| Method notes | How do tests become screening results? | [Interactive walkthrough](frontend/screenshots/methodology.png) |
+| Model Selection & Limitations | Why did we choose these methods? | [Hotspot comparison](frontend/screenshots/model-comparison.png) |
 
 ### Reading the map
 

@@ -34,7 +34,7 @@ async function audit(name){
       await ready.waitFor()
       const title=await page.locator('h1').innerText()
       assert.equal(await page.title(),title+' · PakConnect')
-      if(path!=='/methodology')assert.equal(await page.locator('.sidebar a[aria-current=page]').getAttribute('aria-label'),title)
+      assert.equal(await page.locator('.sidebar a[aria-current=page]').getAttribute('aria-label'),title)
       const errors=await page.getByRole('alert').allTextContents()
       if(errors.length)failures.push(context+' '+errors)
       for(const [width,height] of [[1440,900],[1191,680],[1024,320],[901,420],[768,1024],[681,800],[568,320],[390,844],[320,640]]){

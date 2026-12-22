@@ -5,35 +5,6 @@ import { Section } from './ui'
 const number = (value: number) => Math.round(value).toLocaleString('en-US')
 export const lowerShare = (row: Overview) => row.eligible ? (100 * row.lower / row.eligible).toFixed(1) + '%' : 'Unavailable'
 
-function Measure({ title, values, total, unit }: {
-  title: string; values: (number | null)[]; total: number | null; unit: string
-}) {
-  return <div className="measure">
-    <h3>{title}{total ? <span>of {number(total)} {unit}</span> : null}</h3>
-    {values.map((value, i) => <div key={i}>
-      <span>{i ? 'Analysed' : 'Measured'}</span>
-      <strong>{value === null ? 'Unavailable' : number(value) + ' ' + unit}</strong>
-      {total && value !== null ? <>
-        <span>{(100 * value / total).toFixed(2)}%</span>
-        <progress aria-label={title + (i ? ' analysed' : ' measured')} value={value} max={total} />
-      </> : null}
-    </div>)}
-  </div>
-}
-
-export function Coverage({ data }: { data: Overview }) {
-  return <Section title="Measurement coverage">
-    <div className="coverage">
-      <Measure title="Estimated population" values={[data.population, data.eligible_population]}
-        total={data.national_population} unit="residents" />
-      <Measure title="Land area" values={[data.area, data.eligible_area]} total={data.boundary_area} unit="km²" />
-      <p>{data.id === 'PAK' ? 'Resident estimates use the measured share of each population grid cell. The national total uses cell centres.'
-        : 'Regional population totals are unavailable, so resident counts are shown without percentages.'}
-        {' '}Tiles without population estimates: {number(data.missing_population)}.</p>
-    </div>
-  </Section>
-}
-
 const columns = ['Region', 'Analysed areas', 'Lower performance', 'Primary hotspots', 'Unusually poor performance']
 export function Comparison({ regions, selected, choose }: {
   regions: Overview[]; selected: string; choose: (id: string) => void

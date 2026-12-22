@@ -18,7 +18,9 @@ node browser-audit.mjs chrome
 npm.cmd run preview
 ```
 
-The root route opens the landing page. Use `#/overview` for the dashboard, `#/presentation` for the talk and `#/methodology` for detailed method notes. Left and right arrows change slides, Home and End jump to the first and last slides, and the slide counter opens the picker. Escape closes the picker or exits the presentation when outside fullscreen. A link such as `#/presentation?slide=6` opens the grouping example.
+The root route opens the landing page. Use `#/overview` for the dashboard, `#/presentation` for the talk and `#/methodology` for Model Selection & Limitations. Left and right arrows change slides, Home and End jump to the first and last slides, and the slide counter opens the picker. Escape closes the picker or exits the presentation when outside fullscreen. A link such as `#/presentation?slide=3` opens the grouping example.
+
+The model comparison page uses a small generated module alongside the verified snapshot. From the repository root, run `python -m dashboard_export.model_comparisons` with the local Q1 analytical reports to refresh it. The script checks each method’s footprint counts and estimated population, then exports summary values and occupied 0.1° cells. It leaves analytical files and the release manifest unchanged.
 
 Vite validates measured tile IDs and sums tests from the verified children asset at startup and build time. The opening illustration uses counts grouped into 0.1° cells. Its towers and arcs are illustrative. The browser loads the full tile table only for views that need it.
 
