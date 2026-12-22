@@ -14,7 +14,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the local address printed by Vite. See [frontend instructions](frontend/README.md) for production checks. **Keep the build local** pending redistribution permissions for Ookla, WorldPop and administrative boundaries.
+Open the local address printed by Vite. See [frontend instructions](frontend/README.md) for production checks. [Open PakConnect on GitHub Pages](https://abrahmank06.github.io/Geospatial-Telecom-Network-Intelligence/).
 
 | Page | Question | Preview |
 | --- | --- | --- |

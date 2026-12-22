@@ -22,7 +22,7 @@ The root route opens the landing page. Use `#/overview` for the dashboard, `#/pr
 
 Vite validates measured tile IDs and sums tests from the verified children asset at startup and build time. The opening illustration uses counts grouped into 0.1° cells. Its towers and arcs are illustrative. The browser loads the full tile table only for views that need it.
 
-The smoke test requires installed Google Chrome. It starts its own loopback servers, checks the development and production apps, and refreshes the screenshots. The production build uses relative asset URLs and hash routes. Only the manifest and its verified assets are copied into dist/data. Keep dist local until redistribution permissions are confirmed.
+The smoke test requires installed Google Chrome. It starts its own loopback servers, checks the development and production apps, and refreshes the screenshots. The production build uses relative asset URLs and hash routes. Only the manifest and its verified assets are copied into dist/data. The Pages workflow deploys frontend/dist on pushes to main. The project owner confirmed redistribution permissions for the current dashboard export on 22 December 2026.
 
 The [browser audit](browser-audit.mjs) runs against the existing production build. Pass one or more installed targets, for example `node browser-audit.mjs chrome msedge firefox webkit`. Firefox and WebKit need compatible Playwright builds. Optional FIREFOX_PATH and WEBKIT_PATH select local executables. See [Stage 11 results](STAGE_11.md) for tested versions and limitations.
 
