@@ -43,7 +43,7 @@ function openingMap() {
 }
 
 export default defineConfig({
-  base: './',
+  base: 'base: '/Geospatial-Telecom-Network-Intelligence/',',
   publicDir: false,
   define: { __SNAPSHOT__: JSON.stringify(version), __OPENING_MAP__: JSON.stringify(openingMap()) },
   plugins: [react(), tailwind(), {
